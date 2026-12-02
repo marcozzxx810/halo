@@ -1,0 +1,10 @@
+{
+  "B0-trainer_state.json": "070294a3c56df1a8236d94aeffe5587b434733adb97311df0f99985ea1855550",
+  "B0-training.metrics.jsonl": "43278df57f4c0a4ef66b494d077bc5e2995b6ecdc748076bbc93394ad5e48f80",
+  "B0-runtime.yaml": "39982cebaebe8d0a257ac7fbaf31c5cd1ee728bc2f0fbcc14bb473837852847e",
+  "M1-trainer_state.json": "f89bb12f167c98538d5ec77984f75198ea93ad40e63596844aba2df6e314752e",
+  "M1-training.metrics.jsonl": "146993c182baa36388849af86533d216489d79982a94cc28e2991e34ff5ab985",
+  "M1-runtime.yaml": "0f10ac21a2e3d3115a1f3e2229d89ca235edaa290ce2cb0947dea6f07243b656",
+  "pilot013-observations.csv": "d562013b56c51872f08f3b02bfab65c4c3cf61c0a9c8b9187a0edf53ce9958e6",
+  "training-validation.json": "23c54dc7fa5a972d3457e61cb40a6723806c9e16d84a55eb1b1dd32d86a76749"
+}

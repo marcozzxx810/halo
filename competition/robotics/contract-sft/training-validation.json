@@ -1,0 +1,207 @@
+{
+  "all_passed": true,
+  "training": {
+    "B0": {
+      "steps": 650,
+      "exact_step_checks_passed": 650,
+      "independent_training_seeds": 1,
+      "seed": 42,
+      "effective_grad_samples": 10400,
+      "forecast_images": 41600,
+      "attended_tokens": 26073471,
+      "unmasked_action_tokens": 1112453,
+      "padded_tokens_forecast": 26443284,
+      "padded_tokens_measured": false,
+      "adapter_sha256": "cb5299d75dc7d12e3a7af0b22fbbf017a82c62d3b7dc8e0c42606f3f935df76b",
+      "adapter_tensor_count": 518,
+      "adapter_parameter_count": 139739136,
+      "halo_total_flos": 7.284351074974042e+17,
+      "final_eval_loss": 0.3346213400363922,
+      "final_eval_token_accuracy": 0.8696412948381452,
+      "evaluations": [
+        {
+          "step": 100,
+          "loss": 0.3699173033237457,
+          "accuracy": 0.8598230776708466
+        },
+        {
+          "step": 200,
+          "loss": 0.3529602587223053,
+          "accuracy": 0.862933799941674
+        },
+        {
+          "step": 300,
+          "loss": 0.34871625900268555,
+          "accuracy": 0.8643919510061242
+        },
+        {
+          "step": 400,
+          "loss": 0.3371000587940216,
+          "accuracy": 0.8671138329930981
+        },
+        {
+          "step": 500,
+          "loss": 0.3366676867008209,
+          "accuracy": 0.8683775639156217
+        },
+        {
+          "step": 600,
+          "loss": 0.33516737818717957,
+          "accuracy": 0.8692524545542918
+        },
+        {
+          "step": 650,
+          "loss": 0.3346213400363922,
+          "accuracy": 0.8696412948381452
+        }
+      ]
+    },
+    "M1": {
+      "steps": 650,
+      "exact_step_checks_passed": 650,
+      "independent_training_seeds": 1,
+      "seed": 42,
+      "effective_grad_samples": 10400,
+      "forecast_images": 41600,
+      "attended_tokens": 29799143,
+      "unmasked_action_tokens": 1112453,
+      "padded_tokens_forecast": 30471040,
+      "padded_tokens_measured": false,
+      "adapter_sha256": "24801336e7fc5b25cba7ba4acfe8c64cde2434084e3837873d87bb185b5a219e",
+      "adapter_tensor_count": 518,
+      "adapter_parameter_count": 139739136,
+      "halo_total_flos": 8.393880010500096e+17,
+      "final_eval_loss": 0.33509770035743713,
+      "final_eval_token_accuracy": 0.8706133955477787,
+      "evaluations": [
+        {
+          "step": 100,
+          "loss": 0.3731072247028351,
+          "accuracy": 0.8562263050452027
+        },
+        {
+          "step": 200,
+          "loss": 0.3574307858943939,
+          "accuracy": 0.8598230776708466
+        },
+        {
+          "step": 300,
+          "loss": 0.3480656147003174,
+          "accuracy": 0.8657528919996111
+        },
+        {
+          "step": 400,
+          "loss": 0.3379766643047333,
+          "accuracy": 0.8675998833479148
+        },
+        {
+          "step": 500,
+          "loss": 0.3370879590511322,
+          "accuracy": 0.8699329250510353
+        },
+        {
+          "step": 600,
+          "loss": 0.33490046858787537,
+          "accuracy": 0.8705161854768154
+        },
+        {
+          "step": 650,
+          "loss": 0.33509770035743713,
+          "accuracy": 0.8706133955477787
+        }
+      ]
+    }
+  },
+  "attended_overhead": 0.14289129360644015,
+  "exposure_matched": true,
+  "compute_equalized": false,
+  "stage_cumulative_ppu_hours": 14.840445957713657,
+  "m1_cumulative_ppu_hours": 7.5973471599155005,
+  "six_job_costs": [
+    {
+      "job_id": "dlc1yjeqdn1vlm7w",
+      "display_name": "halo_robotic_20261202_c1v2_g0_clean",
+      "status": "Failed",
+      "phase": "G0",
+      "seconds_upper_bound": 406.5607430934906,
+      "ppu_hours_upper_bound": 0.9034683179855346,
+      "start_utc": 1796236670.439257,
+      "end_utc": 1796237077.0
+    },
+    {
+      "job_id": "dlcvp3si3rdk78f8",
+      "display_name": "halo_robotic_20261202_c1v2_g0_pinned",
+      "status": "Succeeded",
+      "phase": "G0",
+      "seconds_upper_bound": 642.5174009799957,
+      "ppu_hours_upper_bound": 1.4278164466222127,
+      "start_utc": 1796237298.482599,
+      "end_utc": 1796237941.0
+    },
+    {
+      "job_id": "dlc17wq51n1l6maz",
+      "display_name": "halo_robotic_20261202_c1v2_b0_full",
+      "status": "Succeeded",
+      "phase": "Train",
+      "seconds_upper_bound": 2210.316314935684,
+      "ppu_hours_upper_bound": 4.911814033190409,
+      "start_utc": 1796238110.683685,
+      "end_utc": 1796240321.0
+    },
+    {
+      "job_id": "dlcn3x8gblog8v3b",
+      "display_name": "halo_robotic_20261202_c1v2_m1_full",
+      "status": "Stopped",
+      "phase": "Train",
+      "seconds_upper_bound": 751.4809169769287,
+      "ppu_hours_upper_bound": 1.6699575932820638,
+      "start_utc": 1796240339.519083,
+      "end_utc": 1796241091.0
+    },
+    {
+      "job_id": "dlc16tcu17dnavnj",
+      "display_name": "halo_robotic_20261202_c1v2_m1_recovery01",
+      "status": "Stopped",
+      "phase": "Train",
+      "seconds_upper_bound": 2.4926838874816895,
+      "ppu_hours_upper_bound": 0.005539297527737088,
+      "start_utc": 1796241946.507316,
+      "end_utc": 1796241949.0
+    },
+    {
+      "job_id": "dlc2v0phn1yvclzu",
+      "display_name": "halo_robotic_20261202_c1v2_m1_recovery02",
+      "status": "Succeeded",
+      "phase": "Train",
+      "seconds_upper_bound": 2664.8326210975647,
+      "ppu_hours_upper_bound": 5.9218502691057,
+      "start_utc": 1796242058.167379,
+      "end_utc": 1796244723.0
+    }
+  ],
+  "cost_float_comparison": "math.fsum; absolute tolerance 1e-12 PPU-hours, integer token counters exact",
+  "interrupted_m1_tokens_lower_bound": 4172550,
+  "interrupted_m1_action_tokens_lower_bound": 155506,
+  "g2": {
+    "status": "completed",
+    "model_calls": 7,
+    "all_passed": true,
+    "repeat_exact": true,
+    "wall_s": 35.1307133421069,
+    "gpu_hours": 0.009662743708306354,
+    "cpu_core_s": 35.493961,
+    "rollout_tokens": 18733,
+    "native_ik_calls": 0,
+    "simulator_runs": 0
+  },
+  "validation_model_calls": 0,
+  "validation_simulator_runs": 0,
+  "diagnostic_only": true,
+  "formal_eligible": false,
+  "official_image_qualified": false,
+  "scope": "Training and format/repeatability checks only; physical success not evaluated by this script.",
+  "model_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+  "source_receipt_sha256": "09e6269da31bdcf5679435360abf2eb001e67e9bf103ab43061629f47f40a9cf",
+  "pilot013_csv_source_sha256": "7de3fe5226568120555200dee48a26733552dc04d52f1fa559dfb476ced99c08",
+  "pilot013_csv_export": "Line endings normalized from CRLF to LF; all32columns and12rows unchanged."
+}

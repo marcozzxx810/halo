@@ -162,8 +162,8 @@ artifacts: ["competition/robotics/"] # development diagnostic evidence
 agents:
   - {name: "T3 Code / Codex", model: "gpt-6-astra"}
   - {name: "T3 Code / Antigravity", model: "gemini-4-carbon-high"}
-notes: "Initial private setup. The participant confirmed the rules and GitHub App installation on 2026-12-02. Carbon handles research planning; Astra handles implementation and experiments."
-limitations: "No final result or clean-environment reproduction is reported yet. Earlier robotics rollouts are development diagnostics, not formal benchmark submissions."
+notes: "Private exploratory work. The history-contract SFT pair completed; its paired physical evaluation remains incomplete. Evidence and resource accounting are recorded in competition/robotics/CONTRACT_SFT.md. Carbon plans and reviews; Astra executes."
+limitations: "No final result or clean official-image reproduction is reported yet. PPU training and RTX robotics rollouts are exploratory; general-capability and confirmatory checks remain outstanding."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
