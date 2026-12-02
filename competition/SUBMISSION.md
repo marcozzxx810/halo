@@ -5,17 +5,19 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
+- Track: ft-gemma
+- Model: google/gemma-4-E4B-it
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
 - Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Team lead: @marcozzxx810
+- Branch of the public fork that holds the final code: pending final publication; private work is on `work`.
 
 ## What changed and why
 
 <!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+
+This study evaluates Halo post-training for dual-arm manipulation using RGB images and measured robot state. Controlled experiments and final results are pending.
 
 ## Result
 
@@ -38,8 +40,11 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 <!-- Where it does not help, what it costs, what you did not test. -->
 
+No final result or clean-environment reproduction is reported yet. Earlier robotics rollouts are development diagnostics, not formal benchmark submissions.
+
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @marcozzxx810, 2026-12-02.
+- The participant confirmed installation of the Halo Competition App on the private copy with only that repository selected, the cutoff and public submission requirements, how App snapshots record work, and the team limit.
