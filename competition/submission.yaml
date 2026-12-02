@@ -34,7 +34,7 @@ partner_tracks: []
 title: "Gemma post-training for RGB robot manipulation"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Study in progress: evaluate Halo post-training for dual-arm manipulation using RGB images and measured robot state. Controlled experiments and final results are pending."
+description: "Study in progress: evaluate Halo post-training for dual-arm manipulation using RGB images and measured robot state. The archived-checkpoint diagnostic is recorded; controlled training comparisons and final results are pending."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -158,7 +158,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+artifacts: ["competition/robotics/"] # development diagnostic evidence
 agents:
   - {name: "T3 Code / Codex", model: "gpt-6-astra"}
   - {name: "T3 Code / Antigravity", model: "gemini-4-carbon-high"}

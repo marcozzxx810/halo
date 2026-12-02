@@ -1,0 +1,9 @@
+{
+  "archive_sha256": "30ce1cff90fd76d9aa40578cd1432a57ab3cea89a541bb14b8c013fe7f8dfabf",
+  "bytes": 8442766,
+  "members": 426,
+  "content_hash_manifest": "MANIFEST.json",
+  "credential_pattern_scan": "passed for text members; allowlist excludes credentials and conversation histories",
+  "scope": "Diagnostic evidence snapshot; official-image reproduction pending",
+  "csv_view": "observations.csv uses LF line endings; parsed cells match the archived source CSV byte-for-byte values."
+}
