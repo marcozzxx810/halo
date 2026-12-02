@@ -36,6 +36,10 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 <!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
 
+- [TOWER](https://github.com/tower-benchmark/TOWER) and the participant's earlier TOWER diagnostics.
+- [TOWER-SimData](https://huggingface.co/datasets/tower-benchmark/TOWER-SimData) demonstrations.
+- [Gemma 4 E4B](https://huggingface.co/google/gemma-4-E4B-it) instruction model.
+
 ## Limits
 
 <!-- Where it does not help, what it costs, what you did not test. -->
