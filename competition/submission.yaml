@@ -162,7 +162,7 @@ artifacts: ["competition/robotics/"] # development diagnostic evidence
 agents:
   - {name: "T3 Code / Codex", model: "gpt-6-astra"}
   - {name: "T3 Code / Antigravity", model: "gemini-4-carbon-high"}
-notes: "Private exploratory work. The history-contract SFT pair and paired development evaluation completed; independent review is underway. Evidence and resource accounting are recorded in competition/robotics/CONTRACT_SFT.md. Carbon plans and reviews; Astra executes."
+notes: "Private exploratory work. Independent review retained M1 from the completed history-contract SFT pilot. M2 self-distillation passed data admission but is blocked before training, with zero optimizer updates and no M2 result. Evidence and costs are in competition/robotics/CONTRACT_SFT.md and SELF_DISTILL.md. Astra handles execution and temporarily handles planning and reviews while Carbon is unavailable."
 limitations: "No final result or clean official-image reproduction is reported yet. PPU training and RTX robotics rollouts are exploratory; general-capability and confirmatory checks remain outstanding."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

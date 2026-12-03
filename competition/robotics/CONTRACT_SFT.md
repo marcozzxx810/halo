@@ -46,7 +46,7 @@ The full twelve-video archive remains local pending publication review. All scor
 
 ## Submission requirements still outstanding
 
-Independent decision review, further controlled exploration, training repetitions, general-capability regression checks, official-image reproduction and public artifact packaging are unfinished. These exploratory results do not establish a competition-qualified improvement.
+Independent receipt-level review confirmed the paired results and retained M1 for exploration. The following [self-distillation experiment](SELF_DISTILL.md) is blocked before training. Training repetitions, general-capability regression checks, official-image reproduction and public artifact packaging are unfinished. These exploratory results do not establish a competition-qualified improvement.
 
 Team lead: @marcozzxx810.
 

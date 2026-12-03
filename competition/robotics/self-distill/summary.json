@@ -1,0 +1,101 @@
+{
+  "status": "blocked_before_training",
+  "condition": "M2",
+  "method": "native Halo privileged-hint self-distillation",
+  "model": "google/gemma-4-E4B-it",
+  "base_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+  "training_seed": 42,
+  "training_steps": 0,
+  "model_forward_calls": 0,
+  "checkpoint": null,
+  "physical_episodes": 0,
+  "H2_sd": null,
+  "admission": {
+    "rows_verified": 4027,
+    "schedule_entries_verified": 6500,
+    "max_hint_tokens": 144,
+    "max_teacher_tokens": 3801,
+    "marker_ids": [
+      105,
+      4368,
+      107
+    ],
+    "final_counters": {
+      "student_attended": 29799143,
+      "teacher_attended": 31163187,
+      "combined_attended": 60962330,
+      "student_padded": 30471040,
+      "teacher_padded": 31826712,
+      "combined_padded": 62297752,
+      "student_supervised": 1081253,
+      "baseline_supervised": 1112453,
+      "excluded_marker": 31200,
+      "opd_supervised": 1070853
+    },
+    "cpu_core_seconds_charged": 2400.100244,
+    "wall_s": 1363.6466162728937,
+    "cpu_total_exact": false
+  },
+  "expected_counters_are_not_consumed_training_tokens": true,
+  "attempts": [
+    {
+      "job_id": "dlc1ef864rnhq0y0",
+      "status": "Failed",
+      "seconds": 246.9710500240326,
+      "ppu_hours": 0.5488245556089613
+    },
+    {
+      "job_id": "dlcfr9edneq42v2f",
+      "status": "Stopped",
+      "seconds": 815.649915933609,
+      "ppu_hours": 1.8125553687413534
+    },
+    {
+      "job_id": "dlctmxix7fro1ji0",
+      "status": "Failed",
+      "seconds": 103.66026902198792,
+      "ppu_hours": 0.23035615338219537
+    }
+  ],
+  "total_m2_ppu_hours": 2.59173607773251,
+  "cumulative_smoke_cap_ppu_hours": 4.5,
+  "full_training_cap_ppu_hours": 12,
+  "total_cap_ppu_hours": 16.5,
+  "remaining_authorized_smoke_allocations": 0,
+  "prior_C1_ppu_hours": 14.840445957714,
+  "prior_C1_physical_gpu_hours": 2.5618836787269297,
+  "terminal_attempt": {
+    "status": "import_failed",
+    "returncode": 20,
+    "elapsed_s": 65.905090596,
+    "dependency_staging": {
+      "archive_sha256": "56fedbade5b73841cf863eed8e523e708c0ec15a28113a4979063e949113468e",
+      "destination": "node-local temporary directory",
+      "regular_files": 23948,
+      "seconds": 6.396523326999997,
+      "upstream_bytes_unchanged": true
+    }
+  },
+  "import_result": {
+    "status": "process_failed",
+    "returncode": -11,
+    "wall_s": 30.821507460999996
+  },
+  "native_crash_cause": "unresolved; partial timed traceback is not causal proof",
+  "diagnostic_only": true,
+  "formal_eligible": false,
+  "official_image_qualified": false,
+  "final_review": false,
+  "holdout_6_to_15_accessed": false,
+  "source_hashes": {
+    "protocol033": "9207e9e21163882eb195c9b4a0228f5b82ec5c12b4fef7b198fb58023b3d44bf",
+    "admission028": "c8ab5f06f621b19cdee4930d9183dfe8dd8dfc864bb07ff5951403b6edd8f4fd",
+    "pilot034_run": "bfe57c036bb1495807fd05a784aa4f6d7a7498ee3f2ac66c12b9763e3fbd6b81",
+    "pilot034_remote_manifest": "50ea6b00faf8615598511c4c803214ce2bf6447b7c369c231742bbf267333b4e",
+    "final_complete_receipt": "0147caf1871ba7170320f36704d8365676bc9592c0ef1a68946a23180a9176c4",
+    "final_import_monitor": "f9fd9cc772fa2e56b7d99248d1b20a3e964455f4287bd89971f190a46c2856cc",
+    "final_import_log": "534a56d50d803a0e7011747e3e34e50bd039e30d19495cd5750f94890e214fb6",
+    "decision035": "843be2877e253e02ad6ac6e947e79dcdb179b64db7283da7546fe1a0f47577d3"
+  },
+  "scope": "Selected receipt fields for private evidence packaging; complete immutable archives remain in the study. No clean-image reproduction command is claimed."
+}

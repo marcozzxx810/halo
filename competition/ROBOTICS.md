@@ -1,6 +1,6 @@
 # Robotics development diagnostics
 
-The current checkpoint has one development rollout with one valid grasp, zero placements, and task failure. It is not a formal TOWER benchmark submission. Controlled comparisons and a clean Halo-image reproduction are pending.
+The [history-contract SFT comparison](robotics/CONTRACT_SFT.md) contains the completed training pair and paired development episodes. Its independent review retained M1 for exploration. The subsequent [self-distillation experiment](robotics/SELF_DISTILL.md) is blocked before training. Official-image reproduction and confirmatory evaluation remain pending.
 
 ## Restore an archived model input
 

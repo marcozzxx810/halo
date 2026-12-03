@@ -1,0 +1,10 @@
+{"event": "startup_phase", "phase": "before_torch_import", "epoch": 1796274994.841446}
+{"event": "startup_phase", "phase": "after_torch_import", "epoch": 1796274997.409803}
+{"event": "startup_phase", "phase": "module_imports_completed", "epoch": 1796275003.0680268}
+{"event": "startup_phase", "phase": "before_device_enumeration", "epoch": 1796275003.0901587}
+{"event": "startup_phase", "phase": "after_device_enumeration", "epoch": 1796275003.5341067}
+{"event": "startup_phase", "phase": "before_entrypoint_import", "epoch": 1796275003.5341513}
+Timeout (0:00:30)!
+Thread 0x00007f0ea749db80 (most recent call first):
+  File "<frozen importlib._bootstrap>", line 170 in __enter__
+  File 
