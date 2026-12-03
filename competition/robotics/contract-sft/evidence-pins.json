@@ -6,5 +6,10 @@
   "M1-training.metrics.jsonl": "146993c182baa36388849af86533d216489d79982a94cc28e2991e34ff5ab985",
   "M1-runtime.yaml": "0f10ac21a2e3d3115a1f3e2229d89ca235edaa290ce2cb0947dea6f07243b656",
   "pilot013-observations.csv": "d562013b56c51872f08f3b02bfab65c4c3cf61c0a9c8b9187a0edf53ce9958e6",
-  "training-validation.json": "23c54dc7fa5a972d3457e61cb40a6723806c9e16d84a55eb1b1dd32d86a76749"
+  "training-validation.json": "23c54dc7fa5a972d3457e61cb40a6723806c9e16d84a55eb1b1dd32d86a76749",
+  "pilot016-observations.csv": "b7c5d809f87424b2563a316d4fcc2003d966da084b0a31dbea9cf1e94ea0d5c9",
+  "pilot016-summary.json": "44c4250275ea138cc1453d709b0cd9d53c990eb8b0e2767e11f3c28cc61d173d",
+  "M1_seed3-rollout.mp4": "1ff37fa5d099e483daa94c162d4595cbf3eb6c9cc9396163bc76efa2ee0499e5",
+  "B0_seed3-rollout.mp4": "f61ffafedb2cc76687a800dcc2b10f6a875684de8b0cf13d07ebda6f47461f43",
+  "M1_seed5-rollout.mp4": "6df2ebf05f34daded35acc1f18464ad4a060c6f85bdb4e172a495660eb914ded"
 }

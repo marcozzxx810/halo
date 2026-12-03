@@ -17,7 +17,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 <!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
 
-This study evaluates Halo post-training for dual-arm manipulation using RGB images and measured robot state. The archived-checkpoint diagnostic is recorded in [robotics/ARCHIVED_PROBE.md](robotics/ARCHIVED_PROBE.md). The completed training pair and incomplete physical pilot are recorded in [robotics/CONTRACT_SFT.md](robotics/CONTRACT_SFT.md). The remaining paired evaluation is running.
+This study evaluates Halo post-training for dual-arm manipulation using RGB images and measured robot state. The archived-checkpoint diagnostic is recorded in [robotics/ARCHIVED_PROBE.md](robotics/ARCHIVED_PROBE.md). The completed training pair and development pilot are recorded in [robotics/CONTRACT_SFT.md](robotics/CONTRACT_SFT.md). The paired pilot supports further controlled exploration; independent decision review is underway.
 
 ## Result
 

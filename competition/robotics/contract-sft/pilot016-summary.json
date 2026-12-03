@@ -1,0 +1,76 @@
+{
+  "selected_route": "R_REVISE_NEXT_STAGE",
+  "selected_condition": "M1",
+  "H1": true,
+  "paired_triage_complete": true,
+  "triage_totals": {
+    "B0": {
+      "completed_episodes": 5,
+      "planned_episodes": 5,
+      "observed_block_opportunities": 10,
+      "planned_block_opportunities": 10,
+      "observed_P": 0,
+      "observed_G": 0,
+      "observed_S": 0,
+      "P_count": 0,
+      "G_count": 0,
+      "S_count": 0
+    },
+    "M1": {
+      "completed_episodes": 5,
+      "planned_episodes": 5,
+      "observed_block_opportunities": 10,
+      "planned_block_opportunities": 10,
+      "observed_P": 2,
+      "observed_G": 3,
+      "observed_S": 0,
+      "P_count": 2,
+      "G_count": 3,
+      "S_count": 0
+    }
+  },
+  "caps": {
+    "physical_gpu": true,
+    "physical_cpu": true,
+    "physical_wall": true,
+    "physical_tokens": true,
+    "physical_requests": true,
+    "cumulative_ppu": true,
+    "cumulative_m1_ppu": true
+  },
+  "physical_costs": {
+    "physical_01": {
+      "gpu_hours": 1.3568139247944215,
+      "cpu_core_hours": 3.999040373888889,
+      "wall_s": 4985.325279524899,
+      "requests": 288,
+      "charged_tokens": 764161
+    },
+    "physical_02": {
+      "gpu_hours": 1.205069753932508,
+      "cpu_core_hours": 3.612688003333334,
+      "wall_s": 4428.724067442003,
+      "requests": 228,
+      "charged_tokens": 572458
+    },
+    "combined": {
+      "gpu_hours": 2.5618836787269297,
+      "cpu_core_hours": 7.611728377222223,
+      "wall_s": 9414.049346966902,
+      "requests": 516,
+      "charged_tokens": 1336619
+    }
+  },
+  "diagnostic_only": true,
+  "formal_eligible": false,
+  "official_image_qualified": false,
+  "final_review": false,
+  "source_summary_sha256": "2d032de77051a10b68f8ef605197bd93e32ace10c64a0dc9393e044199c3fcc3",
+  "source_csv_sha256": "3710b66e1be25f2d21b9b1bc0d4de99eddcb886a378c0830e8e31f978050baf1",
+  "csv_export": "CRLF normalized to LF; all12rows and32columns retained.",
+  "training_seed": 42,
+  "training_seeds_per_condition": 1,
+  "protocol_sha256": "46604a9af24467d11afd1007fb9e1822ea67216ad1bb1ca5dad000ba745c4ada",
+  "new_evidence_archive_sha256": "790154c51bb540fe107d259ef61c1f42a34c9fe79f41f9996e2ca8e2916e2473",
+  "holdout_seeds_accessed": false
+}

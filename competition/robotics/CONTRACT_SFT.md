@@ -1,6 +1,6 @@
 # History contract SFT experiment
 
-Both training runs completed, but the paired physical comparison is incomplete. The evidence here covers one training seed per condition and development scenes only. Final competition result fields remain empty.
+Both training runs and the paired development comparison are complete. The evidence here covers one training seed per condition and development scenes only. Final competition result fields remain empty.
 
 The experiment compares two history formats for direct dual-arm control by Gemma 4 E4B. B0 retains the earlier commanded-action history and phase labels. M1 separates commanded targets from measured state, removes phase completion labels, and retains rejected proposals. These edits form one intervention; this comparison cannot identify the effect of each field. Both conditions use the same expert demonstrations and 189 recovery labels checked with native inverse kinematics.
 
@@ -22,17 +22,31 @@ The six allocations consumed 14.840445957714 PPU-hours, including interrupted an
 
 ## Physical evidence
 
-[Pilot013 observations](contract-sft/pilot013-observations.csv) contain every planned episode, including missing scores. The native Isaac Sim evaluation stopped at its CPU budget after six complete episodes. It used 3.999040373889 CPU-core-hours, 1.356813924794 GPU-hours and 764,161 model tokens. The partial M1 scene 3 and five unlaunched episodes remain unscored.
+[Complete pilot observations](contract-sft/pilot016-observations.csv) contain all twelve episodes. The primary comparison uses five paired scenes and ten block opportunities per condition. Scene 0 is a separate sanity check.
 
-Only development scenes 1 and 2 have both conditions complete. Across their four block opportunities per condition, B0 has zero grasps and zero placements; M1 has one grasp and zero placements. Neither completes the task. The five-scene primary comparison remains missing.
+| Primary outcome | B0 | M1 |
+|---|---:|---:|
+| Grasps /10 | 0 | 3 |
+| Stable placements /10 | 0 | 2 |
+| Full-task successes /5 | 0 | 0 |
 
-Scene 0 is a separate sanity check. M1 received one grasp and one stable placement there, with 6.48 cm distance from the nominal destination point. The native placement rule measures supported geometry and a ten-second dwell, so that credit does not establish centimeter positioning accuracy. M1 scene 2 also produced 56 rejected IK proposals across 14 stationary hold chunks.
+M1 meets the prespecified local improvement criterion. Its absolute result remains below the threshold for confirmation, so the frozen decision rule retains M1 for another exploratory stage. This comparison uses one training seed and development scenes; it does not establish generalization to untouched scenes or other training seeds.
 
-The accepted evaluation recovery runs only the six missing slots, using unchanged checkpoints, policy, decoding, physics and scorer. It preserves the interrupted scene's costs and begins that scene again from time zero. Holdout scenes 6 through 15 remain untouched.
+[The combined resource ledger](contract-sft/pilot016-summary.json) retains both physical attempts: 2.561883679 GPU-hours, 7.611728377 CPU-core-hours and 1,336,619 model tokens. The first attempt stopped at its CPU budget; [its observations](contract-sft/pilot013-observations.csv) retain the missing scores. Recovery reused six complete episodes and ran only six missing slots. The interrupted scene 3 restarted from time zero, and its old 18 requests and 47,688 tokens remain charged separately.
+
+M1 scene 3 has one grasp and one stable placement, with 1.0103 cm nominal-point error. Scene 4 also has one grasp and one placement, with 3.8170 cm error. The native placement rule measures supported geometry and ten seconds of stable dwell; its credit does not establish centimeter positioning accuracy. M1 scene 2 still produced 56 rejected IK proposals across 14 stationary hold chunks.
+
+All twelve scored episodes have validated 601-frame videos. These three illustrate a completed placement, its paired baseline, and a failed M1 episode:
+
+- [M1 scene 3](contract-sft/M1_seed3-rollout.mp4).
+- [B0 scene 3](contract-sft/B0_seed3-rollout.mp4).
+- [M1 scene 5](contract-sft/M1_seed5-rollout.mp4).
+
+The full twelve-video archive remains local pending publication review. All scores, including failures, are in the observations table. Physics, controller, decoding and scorer remained fixed. Holdout scenes 6 through 15 remain untouched.
 
 ## Submission requirements still outstanding
 
-The remaining physical trials, independent decision review, training repetitions, general-capability regression checks, official-image reproduction and public artifact packaging are unfinished. These exploratory results do not establish a competition-qualified improvement.
+Independent decision review, further controlled exploration, training repetitions, general-capability regression checks, official-image reproduction and public artifact packaging are unfinished. These exploratory results do not establish a competition-qualified improvement.
 
 Team lead: @marcozzxx810.
 
