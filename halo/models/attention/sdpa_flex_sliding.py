@@ -239,7 +239,7 @@ _CAUSAL_TRIU_CACHE: dict[tuple[int, int, torch.device], torch.Tensor] = {}
 
 
 def _fa3_sliding_enabled() -> bool:
-    return env_flag("HALO_FA3_SLIDING", True)
+    return env_flag("HALO_FA3_SLIDING", False)
 
 
 def _get_fa3_module():
