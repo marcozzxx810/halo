@@ -13,6 +13,7 @@ from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
 from halo.env import env_flag
 from halo.hardware import is_blackwell_gpu
 from halo.kernels.fp32_matmul import bmm_fp32, to_autocast_dtype
+from halo.kernels.wide_head_attention import supports_wide_head_triton, wide_head_causal_attention
 from halo.log import warn_once
 from halo.models.attention.gpt_oss_sinks import uses_gpt_oss_sinks
 from halo.models.attention.layout import AttentionCall, attention_call, attention_calls, has_sliding_window_layers
@@ -438,11 +439,25 @@ def flex_sliding_attention(
         and (query.shape[-1] > FLASH_MAX_HEAD_DIM or not torch.backends.cuda.flash_sdp_enabled())
     )
     scale = query.shape[-1] ** -0.5 if scaling is None else scaling
+    causal = getattr(module, "is_causal", False) if is_causal is None else is_causal
+    if mem_efficient_only and causal and supports_wide_head_triton(query, key, value):
+        pure_causal = attention_mask is None
+        if not pure_causal and _varlen_serves(query, key, attention_mask):
+            docs = causal_documents(attention_mask)
+            if docs is not None:
+                cu, max_len = docs
+                pure_causal = max_len == query.shape[-2] and cu.numel() == query.shape[0] + 1
+        if pure_causal:
+            seq_len = query.shape[-2]
+            if (key is value and seq_len >= 1024) or (key is not value and seq_len >= 4096):
+                q_c, k_c, v_c = to_autocast_dtype(query, key, value)
+                if key is value:
+                    v_c = k_c
+                return wide_head_causal_attention(q_c, k_c, v_c, scale), None
     if (
         mem_efficient_only
         and query.shape[:-1].numel() * key.shape[-2] * _SAVED_BYTES_PER_SCORE <= MATMUL_GLOBAL_BUDGET_BYTES
     ):
-        causal = module.is_causal if is_causal is None else is_causal
         return _matmul_global_attention(query, key, value, attention_mask, scale, causal), None
     if eligible and _flex_serves(module, query, key, value, attention_mask, sliding_window, scaling):
         block_masks = row_block_masks(attention_mask)

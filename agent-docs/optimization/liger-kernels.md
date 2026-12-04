@@ -142,6 +142,19 @@ sites, warning on a request, and `cross_entropy` serves the loss.
 
 `glm4_moe` (full GLM-4.5/4.7) has no EP layer, doc page or example in Halo, so it has no spec either.
 
+### Gemma 4 softcap head
+
+`finalize_loaded_model` installs `halo/model_loading/liger/gemma4_softcap_head.py`
+on `Gemma4ForConditionalGeneration` and `Gemma4ForCausalLM` with a positive
+`final_logit_softcapping` and an exact, unbiased `nn.Linear` head. Labelled CUDA
+bf16 training calls use chunked linear projection and in-place Triton softcap CE,
+returning loss and token accuracy without materializing the full logits plane.
+Evaluation, unlabelled calls, requests for logits, and unsupported heads use the
+original class forward. Installation is idempotent and does not change the class.
+This post-load path is independent of Liger's fused-loss dispatch above.
+The [environment switches](../reference/configuration-reference.md#environment-variables)
+include a kill-switch checked at installation and on every wrapped forward.
+
 ### Upstream-covered families the toolkit extends
 
 Qwen3 MoE, Qwen3.5 / 3.6, Qwen3-Next, GptOss and Gemma 4 resolve to a Halo applier that delegates: upstream

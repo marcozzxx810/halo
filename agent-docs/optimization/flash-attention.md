@@ -116,6 +116,15 @@ The resolver takes the run's `SinksPolicy` and records its reset verdict on the 
 
 The loader therefore redirects any FlashAttention implementation, auto-detected or caller-supplied, to SDPA for any model whose widest head exceeds 256 (`has_head_dim_beyond_flash`, off the per-layer `head_dim`), and on SDPA `patch_sdpa_for_wide_heads` forces mem-efficient SDPA (the only backend supporting head_dim=512) and sets `transformers.integrations.sdpa_attention.use_gqa_in_sdpa → False` for manual KV repeat. On that path alone (`HALO_FLEX_SLIDING=0`), Gemma4 32k `ep8` peaks at about 155 GB per rank (Halo 1.1.0 or earlier). On CUDA the model itself is built with `sdpa_flex_sliding`, which moves the sliding and short-context global layers off that kernel ([Gemma 4](../models/gemma4.md)).
 
+For pure causal global calls with bf16 `D=512` on SM90 or newer, `sdpa_flex_sliding`
+first tries `halo/kernels/wide_head_attention.py`: shared K/V at sequence length 1,024
+or above, distinct K/V at 4,096 or above, with divisible GQA head counts. An explicit
+mask must describe exactly one full-length causal document per batch row. Packed,
+padded, dropout and unsupported calls retain the existing dispatch. K/V identity is
+preserved across autocast. The shared path uses TMA and a fused K/V gradient; the
+separate path uses split-D GQA kernels. Qualification covers Hopper SM90; newer
+architectures remain unqualified. See the [environment switches](../reference/configuration-reference.md#environment-variables).
+
 **Qwen3.5 / Qwen3.6 / Qwen3-Next** train on FA4's head_dim-256 path, in every script: its general SM100 forward kernel and its dedicated head_dim-256 backward, for a 256-wide query/key head (`uses_fa4_dedicated_head_dim`, which counts MLA's `qk_nope_head_dim + qk_rope_head_dim` too; transformers' flash path pads a narrower value head up to that width). Qwen3.5's partial-rotary `torch.cat` hands that path q/k strided, which it reads as they are (below). The dedicated backward's deterministic mode is not validated here, so a run that asks for one (`FLASH_ATTENTION_DETERMINISTIC=1`, which `full_determinism` sets as the config is parsed, ahead of SFT's row plan and the model load) falls back from FA4 to **SDPA** on a head_dim-256 model FA4 otherwise trains (`supports_fa4_backward`), to FA2 under Context Parallelism, the kernel the Ulysses path then runs, and to FA2 on SFT rows that hold several documents (below).
 
 SFT rows that hold several documents (`packing`, `padding_free`) load **FA2** where FA4 gains little on them or would leave them to SDPA (`default_training_rows_attn_implementation` in `halo/entrypoints/model_setup.py`). On the GatedDeltaNet families that holds when `attn_implementation` is unset and the GPU's pick is FA4, deterministic run or not (keyed on `uses_fa4_dedicated_head_dim`): FA4 runs packed rows only 2.9% faster at 16k and 4.6% at 32k (Qwen3.5-35B-A3B `ep8` packed SFT on B300, FA4 4.0.0b37), below the 5% gain a default change needs, so a pinned FA4 keeps them outside `full_determinism` (the request logs that reason and that pin).

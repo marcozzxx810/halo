@@ -1,0 +1,215 @@
+{
+  "status": "development qualification; not a formal reference comparison",
+  "formal_eligible": false,
+  "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "hardware": {
+    "gpus": 1,
+    "name": "NVIDIA L20Y",
+    "compute_capability": "9.0",
+    "eligible_run_hardware": false
+  },
+  "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "scope": "Transcribed supplied reports; no GPU benchmark rerun during packaging. All tables retain the source precision and OOM/slowdown points.",
+  "source_report": {
+    "path_relative_to_owner": "aliyun_l20y_qual/REPORT.md",
+    "sha256": "917321de27f5c8a9d6712a63ccb8e59a96e4c2b37f866588678f23fed136f3cb"
+  },
+  "jobs": [
+    "dlc1t18gejnenblh",
+    "dlca3thqjlvww9xc",
+    "dlc1ho5yizwy2e8a"
+  ],
+  "tables": [
+    {
+      "section": "2B. Custom `4×128` Split-D Native-GQA Triton FlashAttention for `D=512` (`dlc1t18gejnenblh`)",
+      "columns": [
+        "seq",
+        "Stock Halo sdpa_flex_sliding",
+        "wide512_v2 Triton (fwd+bwd)",
+        "Speedup",
+        "Breakdown (fwd / dv / dk / dq)",
+        "Peak VRAM"
+      ],
+      "rows": [
+        [
+          "2048",
+          "2.87 ms (matmul)",
+          "3.85 ms (keep matmul at ≤2k)",
+          "1.00× (hybrid)",
+          "0.46 / 0.85 / 1.63 / 0.88 ms",
+          "0.74 GiB"
+        ],
+        [
+          "4096",
+          "11.28 ms (matmul, ~2.7 GiB)",
+          "10.09 ms",
+          "1.12× (+~1.6 GiB saved)",
+          "1.52 / 1.80 / 3.76 / 2.96 ms",
+          "1.13 GiB"
+        ],
+        [
+          "8192",
+          "90.10 ms",
+          "37.25 ms",
+          "2.42×",
+          "5.47 / 6.66 / 13.64 / 11.01 ms",
+          "1.49 GiB"
+        ],
+        [
+          "16384",
+          "330.69 ms",
+          "145.82 ms",
+          "2.27×",
+          "20.88 / 26.00 / 53.68 / 44.53 ms",
+          "2.19 GiB"
+        ],
+        [
+          "32768",
+          "1,292.52 ms",
+          "597.11 ms",
+          "2.16×",
+          "85.49 / 101.84 / 226.03 / 183.32 ms",
+          "3.60 GiB"
+        ]
+      ]
+    },
+    {
+      "section": "1. TMA + Transposed-WGMMA (`qk_t = k @ qᵀ`, `BLOCK_N=64, BLOCK_M=32`) + Gemma 4 `K==V` Fused `d_kv` (`dlc1ho5yizwy2e8a`)",
+      "columns": [
+        "seq",
+        "Stock Halo sdpa_flex_sliding",
+        "Best K!=V (v2, 4×128)",
+        "Best K==V (v4 TMA + Transposed-WGMMA)",
+        "Speedup (K==V)",
+        "Breakdown (fwd / dkv / dq)"
+      ],
+      "rows": [
+        [
+          "2048",
+          "2.87 ms (matmul)",
+          "3.85 ms (keep matmul)",
+          "2.80 ms",
+          "1.02×",
+          "0.31 / 1.32 / 1.11 ms"
+        ],
+        [
+          "4096",
+          "11.28 ms (matmul, ~2.7 GiB)",
+          "10.09 ms (1.12×)",
+          "8.98 ms",
+          "1.26× (+~2 GiB saved)",
+          "0.97 / 4.29 / 3.59 ms"
+        ],
+        [
+          "8192",
+          "90.10 ms",
+          "37.25 ms (2.42×)",
+          "32.49 ms",
+          "2.77×",
+          "3.36 / 15.46 / 13.47 ms"
+        ],
+        [
+          "16384",
+          "330.69 ms",
+          "145.82 ms (2.27×)",
+          "125.70 ms",
+          "2.63×",
+          "12.72 / 59.93 / 52.65 ms"
+        ],
+        [
+          "32768",
+          "1,292.52 ms",
+          "597.11 ms (2.16×)",
+          "497.95 ms",
+          "2.60×",
+          "49.46 / 238.01 / 209.75 ms"
+        ]
+      ]
+    },
+    {
+      "section": "2. Single-Kernel In-Place Triton Softcap + Online Cross-Entropy (`dlca3thqjlvww9xc`)",
+      "columns": [
+        "seq",
+        "Stock Eager Head",
+        "Stock Liger FLCE (softcap=30)",
+        "Our In-Place Triton Softcap CE (v3)",
+        "Speedup vs Eager / Liger"
+      ],
+      "rows": [
+        [
+          "2048",
+          "25.24 ms (15.5 GiB)",
+          "163.04 ms (8.9 GiB)",
+          "24.32 ms (16.5 GiB)",
+          "1.04× / 6.70×"
+        ],
+        [
+          "4096",
+          "49.96 ms (23.5 GiB)",
+          "168.12 ms (8.9 GiB)",
+          "44.38 ms (16.5 GiB)",
+          "1.13× / 3.79×"
+        ],
+        [
+          "8192",
+          "103.39 ms (39.5 GiB)",
+          "171.88 ms (9.0 GiB)",
+          "83.51 ms (16.6 GiB)",
+          "1.24× / 2.06×"
+        ],
+        [
+          "16384",
+          "OOM (>71.6 GiB)",
+          "187.81 ms (9.1 GiB)",
+          "168.80 ms (16.7 GiB)",
+          "OOM saved / 1.11×"
+        ],
+        [
+          "32768",
+          "OOM (>80 GiB)",
+          "262.16 ms (9.4 GiB)",
+          "331.07 ms (16.8 GiB)",
+          "OOM saved / 0.79×"
+        ]
+      ]
+    }
+  ],
+  "parity": {
+    "k_neq_v": {
+      "sequences": [
+        257,
+        1024,
+        2048
+      ],
+      "out_max_le": 0.0022,
+      "dq_max_le": 0.0062,
+      "dk_max_le": 0.0095,
+      "dv_max_le": 0.0095
+    },
+    "k_eq_v": {
+      "sequences": [
+        257,
+        1024,
+        2048
+      ],
+      "out_max_le": 0.0024,
+      "dq_max_le": 0.0054,
+      "dkv_max_le": 0.019
+    },
+    "softcap_ce": {
+      "vocab": 262144,
+      "hidden": 2816,
+      "softcap": 30.0,
+      "loss_diff": 0.0,
+      "dx_max": 1.19e-07,
+      "dw_max": 7.63e-06
+    }
+  },
+  "forward_tflops_at_32768": 356,
+  "caveats": [
+    "K!=V at 2048 takes 3.85 ms vs stock 2.87 ms; dispatch keeps the stock path below 4096.",
+    "Softcap CE at 32768 is 0.79x versus Liger (331.07 ms vs 262.16 ms).",
+    "CE peak allocation is 16.5..16.8 GiB, including a 1.0 GiB increase over eager at 2048.",
+    "Microbenchmark results are not end-to-end training gains."
+  ]
+}

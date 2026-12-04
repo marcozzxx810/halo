@@ -1,0 +1,200 @@
+"""Single-kernel in-place Triton softcap linear cross-entropy for large-vocab models (e.g., Gemma 4 262k vocab).
+
+Avoids materializing full [B*S, V] fp32 logits by processing hidden rows in chunks:
+1. cuBLAS bf16 matmul: raw = F.linear(x_chunk, weight)  (~0.5 GiB for chunk=1024, V=262144)
+2. Single Triton kernel computes softcap(z) = s * tanh(x / s), online log-softmax, per-token NLL,
+   per-token correctness (for token_accuracy), and overwrites raw in-place with
+   d_raw = (softmax(z) - 1_{j==y}) * (1 - tanh(x/s)^2) * grad_scale.
+3. cuBLAS bf16 matmuls accumulate dx and (if weight.requires_grad) dw.
+"""
+
+from __future__ import annotations
+
+import torch
+import torch.nn.functional as F
+
+try:
+    import triton
+    import triton.language as tl
+except ImportError:
+    triton = None
+    tl = None
+
+from halo.env import env_flag
+
+
+def fused_softcap_ce_enabled() -> bool:
+    return env_flag("HALO_FUSED_SOFTCAP_CE", True)
+
+
+if triton is not None:
+
+    @triton.jit
+    def _inplace_softcap_ce_kernel(
+        LOGITS_PTR,
+        TARGETS_PTR,
+        LOSS_PTR,
+        CORRECT_PTR,
+        stride_row,
+        V: tl.constexpr,
+        SOFTCAP: tl.constexpr,
+        INV_SOFTCAP: tl.constexpr,
+        IGNORE_INDEX: tl.constexpr,
+        INV_N,
+        COMPUTE_GRAD: tl.constexpr,
+        BLOCK_V: tl.constexpr,
+    ):
+        row = tl.program_id(0)
+        y = tl.load(TARGETS_PTR + row)
+        row_ptr = LOGITS_PTR + row * stride_row
+
+        if y == IGNORE_INDEX:
+            tl.store(LOSS_PTR + row, 0.0)
+            tl.store(CORRECT_PTR + row, 0.0)
+            if COMPUTE_GRAD:
+                zeros = tl.zeros([BLOCK_V], dtype=tl.bfloat16)
+                for off in range(0, V, BLOCK_V):
+                    cols = off + tl.arange(0, BLOCK_V)
+                    tl.store(row_ptr + cols, zeros, mask=cols < V)
+            return
+
+        # Pass 1: online max, sum_exp, and argmax (for token_accuracy)
+        m = float("-inf")
+        d = 0.0
+        best_idx = tl.full((), 0, dtype=tl.int32)
+        for off in range(0, V, BLOCK_V):
+            cols = off + tl.arange(0, BLOCK_V)
+            mask = cols < V
+            x = tl.load(row_ptr + cols, mask=mask, other=0.0).to(tl.float32)
+            t = tl.extra.cuda.libdevice.tanh(x * INV_SOFTCAP)
+            z = tl.where(mask, t * SOFTCAP, float("-inf"))
+            blk_max = tl.max(z, axis=0)
+            blk_arg = tl.argmax(z, axis=0).to(tl.int32)
+            best_idx = tl.where(blk_max > m, off + blk_arg, best_idx)
+            m_new = tl.maximum(m, blk_max)
+            d = d * tl.exp(m - m_new) + tl.sum(tl.exp(z - m_new), axis=0)
+            m = m_new
+
+        lse = m + tl.log(d)
+        y_val = tl.load(row_ptr + y).to(tl.float32)
+        y_z = tl.extra.cuda.libdevice.tanh(y_val * INV_SOFTCAP) * SOFTCAP
+        tl.store(LOSS_PTR + row, lse - y_z)
+        tl.store(CORRECT_PTR + row, tl.where(best_idx == y, 1.0, 0.0))
+
+        if COMPUTE_GRAD:
+            for off in range(0, V, BLOCK_V):
+                cols = off + tl.arange(0, BLOCK_V)
+                mask = cols < V
+                x = tl.load(row_ptr + cols, mask=mask, other=0.0).to(tl.float32)
+                t = tl.extra.cuda.libdevice.tanh(x * INV_SOFTCAP)
+                z = t * SOFTCAP
+                prob = tl.exp(z - lse)
+                grad_z = prob - tl.where(cols == y, 1.0, 0.0)
+                grad_x = grad_z * (1.0 - t * t) * INV_N
+                tl.store(row_ptr + cols, grad_x.to(tl.bfloat16), mask=mask)
+
+
+class _FusedSoftcapCEFn(torch.autograd.Function):
+    @staticmethod
+    def forward(
+        ctx,
+        x: torch.Tensor,
+        w: torch.Tensor,
+        y: torch.Tensor,
+        softcap: float,
+        ignore_index: int,
+        denom: float,
+        chunk_size: int,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        N, _ = x.shape
+        V = w.shape[0]
+        inv_n = 1.0 / denom
+        need_dx = ctx.needs_input_grad[0]
+        need_dw = ctx.needs_input_grad[1]
+        compute_grad = need_dx or need_dw
+
+        dx = torch.empty_like(x) if need_dx else None
+        dw = torch.zeros_like(w, dtype=torch.float32) if need_dw else None
+        losses = torch.empty((N,), device=x.device, dtype=torch.float32)
+        correct = torch.empty((N,), device=x.device, dtype=torch.float32)
+
+        for start in range(0, N, chunk_size):
+            end = min(start + chunk_size, N)
+            C = end - start
+            xc = x[start:end].contiguous()
+            yc = y[start:end].contiguous()
+            raw = F.linear(xc, w)
+            _inplace_softcap_ce_kernel[(C,)](
+                raw,
+                yc,
+                losses[start:end],
+                correct[start:end],
+                raw.stride(0),
+                V=V,
+                SOFTCAP=softcap,
+                INV_SOFTCAP=1.0 / softcap,
+                IGNORE_INDEX=ignore_index,
+                INV_N=inv_n,
+                COMPUTE_GRAD=compute_grad,
+                BLOCK_V=8192,
+                num_warps=8,
+            )
+            if need_dx:
+                dx[start:end] = raw @ w
+            if need_dw:
+                dw.add_(torch.mm(raw.t(), xc))
+            del raw
+
+        ctx.save_for_backward(dx, dw.to(w.dtype) if dw is not None else None)
+        return losses.sum() * inv_n, correct.sum()
+
+    @staticmethod
+    def backward(ctx, grad_loss: torch.Tensor, grad_correct: torch.Tensor):
+        dx, dw = ctx.saved_tensors
+        return (
+            dx * grad_loss if dx is not None else None,
+            dw * grad_loss if dw is not None else None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+
+
+def fused_softcap_causal_lm_loss(
+    hidden_states: torch.Tensor,
+    lm_head_weight: torch.Tensor,
+    labels: torch.Tensor | None,
+    *,
+    softcap: float,
+    shift_labels: torch.Tensor | None = None,
+    ignore_index: int = -100,
+    num_items_in_batch: int | torch.Tensor | None = None,
+    chunk_size: int = 1024,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Exact drop-in causal LM loss + token accuracy for softcapped large-vocab heads."""
+    if shift_labels is not None:
+        flat_hidden = hidden_states.reshape(-1, hidden_states.shape[-1])
+        flat_labels = shift_labels.reshape(-1)
+    else:
+        assert labels is not None
+        flat_hidden = hidden_states[..., :-1, :].reshape(-1, hidden_states.shape[-1])
+        flat_labels = labels[..., 1:].reshape(-1)
+
+    valid_count = (flat_labels != ignore_index).sum()
+    if num_items_in_batch is not None:
+        denom = float(
+            num_items_in_batch.item() if isinstance(num_items_in_batch, torch.Tensor) else num_items_in_batch
+        )
+    else:
+        denom = float(valid_count.clamp(min=1).item())
+    if denom <= 0.0:
+        zero = flat_hidden.sum() * 0.0
+        return zero.float(), torch.zeros((), device=flat_hidden.device, dtype=torch.float32)
+
+    loss, correct_sum = _FusedSoftcapCEFn.apply(
+        flat_hidden, lm_head_weight, flat_labels, float(softcap), int(ignore_index), denom, int(chunk_size)
+    )
+    token_acc = correct_sum / valid_count.clamp(min=1).to(torch.float32)
+    return loss, token_acc
