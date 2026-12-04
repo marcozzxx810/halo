@@ -1,101 +1,36 @@
 {
-  "py_compile": {
-    "returncode": 0,
-    "status": "passed"
+  "schema": "opt_gemma_gpu_packaging_validation_v2",
+  "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "measured_code_commit": "9cfd727a2f719a54292031dbe40524033796ef07",
+  "code_diff_from_measured_commit_bytes": 0,
+  "reference_kit_diff_bytes": 0,
+  "local_checks": {
+    "docs_links": "OK: every relative link, anchor and code reference resolves",
+    "py_compile": "OK (7 touched python files)",
+    "draft_manifest_valid": true,
+    "draft_manifest_errors": [],
+    "draft_manifest_pending": [
+      "writeup is missing"
+    ],
+    "final_review": false,
+    "formal_eligible": false
   },
-  "ruff_check": {
-    "returncode": 0,
-    "status": "passed"
-  },
-  "ruff_format": {
-    "returncode": 0,
-    "status": "passed"
-  },
-  "docs_links": {
-    "returncode": 0,
-    "status": "passed"
-  },
-  "hosted_stdlib": {
-    "returncode": 0,
-    "status": "passed",
-    "result": "5 passed, 14 subtests passed"
-  },
-  "focused_cpu": {
-    "returncode": 2,
-    "status": "blocked_missing_torch",
-    "detail": "Two test files fail collection on local macOS because torch is absent. Tests have not executed. transformers and triton are also absent."
-  },
-  "draft_schema": {
-    "returncode": 0,
-    "status": "passed",
-    "result": {
-      "valid": true,
-      "errors": [],
-      "pending": [
-        "writeup is missing",
-        "run.hardware is missing/unmeasured",
-        "run.minutes is missing/unmeasured",
-        "result.baseline is missing/unmeasured",
-        "result.value is missing/unmeasured",
-        "result.repeats is missing/unmeasured",
-        "result.seed is missing/unmeasured",
-        "result.points must include every measured/required optimization point, including slowdowns"
-      ],
-      "mode": "draft",
-      "track": "opt-gemma",
-      "formal_eligible": false,
-      "final_review_audit": {
-        "observed": false,
-        "modified": false,
-        "owner_authorization_verified": false
-      },
-      "manual_gates": [
-        "Exact template/current-rules drift review",
-        "Measured evidence and all required points/repeats",
-        "Same-command clean public Halo-image reproduction",
-        "Public fork/App/model/data/writeup and publication authorization",
-        "Licenses/provenance, near duplicates, trajectory redaction",
-        "Final-review owner authorization"
-      ]
-    },
-    "validator": "Commit 6 validate_submission_v2.py (local draft checker pinned to the official db5cca3f schema; not an organizer service)",
-    "validator_sha256": "8f4178f9ed1d11f192b65382b63f914be6f8cb8513abfea9f28d3bf151a11174"
-  },
-  "whitespace": {
-    "returncode": 0,
-    "status": "passed"
-  },
-  "source_equivalence": {
-    "wide_head_attention.py": {
-      "all_functions_classes_and_decorators_identical_except_absent_triton_guard": true,
-      "symbols": 15
-    },
-    "fused_softcap_ce.py": {
-      "all_functions_classes_and_decorators_identical_except_absent_triton_guard": true,
-      "symbols": 4
-    },
-    "py_compile": {
-      "passed": true,
-      "files": [
-        "halo/kernels/wide_head_attention.py",
-        "halo/kernels/fused_softcap_ce.py",
-        "halo/model_loading/liger/gemma4_softcap_head.py",
-        "halo/model_loading/finalization.py",
-        "halo/models/attention/sdpa_flex_sliding.py",
-        "tests/cpu/kernels/test_wide_head_attention_guards.py",
-        "tests/cpu/models/test_gemma4_softcap_head.py"
-      ]
-    },
-    "reference_diff_bytes": 0
-  },
-  "runtime_environment": {
-    "python": "3.12.16",
-    "platform": "darwin",
-    "dependencies": "pytest 9.0.3, PyYAML and Ruff installed in output-root validation_deps only; no Halo runtime installation"
-  },
-  "gpu_execution": {
-    "status": "not_rerun",
-    "detail": "Prior supplied L20Y receipts only; exact packaged integration requires GPU validation."
-  },
-  "formal_eligible": false
+  "official_container_checks_on_measured_commit_9cfd727a": {
+    "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "hardware": "2x NVIDIA H200 (143771 MiB, SM90, driver 620.70.06)",
+    "ruff_check_rc": 0,
+    "ruff_format_rc": 0,
+    "docs_links_rc": 0,
+    "hosted_stdlib_rc": 0,
+    "new_cpu_tests_rc": 0,
+    "new_cpu_tests_summary": "42 passed, 3 warnings in 14.67s",
+    "gpu_sdpa_flex_sliding_summary": "19 passed, 18 warnings, 2 errors (same 2 upstream missing-fixture setup errors as stock)",
+    "compare_run_rc": 0,
+    "compare_report_rc": 0,
+    "gate_failures": [],
+    "gain": 1.2543840478199546,
+    "baseline_tok_s_gpu": 3949.9,
+    "value_tok_s_gpu": 4954.7,
+    "wall_seconds": 5335.5
+  }
 }
