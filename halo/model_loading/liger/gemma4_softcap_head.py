@@ -41,7 +41,9 @@ def maybe_install_gemma4_softcap_head(model: nn.Module) -> bool:
         return False
 
     try:
-        from transformers.models.gemma4.modeling_gemma4 import Gemma4CausalLMOutputWithPast as _OutputCls  # noqa: PLC0415
+        from transformers.models.gemma4.modeling_gemma4 import (  # noqa: PLC0415
+            Gemma4CausalLMOutputWithPast as _OutputCls,
+        )
     except ImportError:
         from transformers.modeling_outputs import CausalLMOutputWithPast as _OutputCls  # noqa: PLC0415
 

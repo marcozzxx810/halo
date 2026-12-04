@@ -1,11 +1,12 @@
 """Single-kernel in-place Triton softcap linear cross-entropy for large-vocab models (e.g., Gemma 4 262k vocab).
 
 Avoids materializing full [B*S, V] fp32 logits by processing hidden rows in chunks:
-1. cuBLAS bf16 matmul: raw = F.linear(x_chunk, weight)  (~0.5 GiB for chunk=1024, V=262144)
+1. cuBLAS bf16 matmul: raw = F.linear(x_chunk, weight)
 2. Single Triton kernel computes softcap(z) = s * tanh(x / s), online log-softmax, per-token NLL,
    per-token correctness (for token_accuracy), and overwrites raw in-place with
    d_raw = (softmax(z) - 1_{j==y}) * (1 - tanh(x/s)^2) * grad_scale.
-3. cuBLAS bf16 matmuls accumulate dx and (if weight.requires_grad) dw.
+3. cuBLAS bf16 matmuls accumulate dx and (if weight.requires_grad) dw in-place via addmm_
+   (zero fp32 [V, H] buffer, zero per-chunk [V, H] temporary).
 """
 
 from __future__ import annotations
@@ -13,14 +14,14 @@ from __future__ import annotations
 import torch
 import torch.nn.functional as F
 
+from halo.env import env_flag
+
 try:
     import triton
     import triton.language as tl
 except ImportError:
     triton = None
     tl = None
-
-from halo.env import env_flag
 
 
 def fused_softcap_ce_enabled() -> bool:
@@ -106,6 +107,8 @@ class _FusedSoftcapCEFn(torch.autograd.Function):
         denom: float,
         chunk_size: int,
     ) -> tuple[torch.Tensor, torch.Tensor]:
+        if triton is None:
+            raise RuntimeError("Triton is required for fused softcap cross-entropy.")
         N, _ = x.shape
         V = w.shape[0]
         inv_n = 1.0 / denom
@@ -114,7 +117,7 @@ class _FusedSoftcapCEFn(torch.autograd.Function):
         compute_grad = need_dx or need_dw
 
         dx = torch.empty_like(x) if need_dx else None
-        dw = torch.zeros_like(w, dtype=torch.float32) if need_dw else None
+        dw: torch.Tensor | None = None
         losses = torch.empty((N,), device=x.device, dtype=torch.float32)
         correct = torch.empty((N,), device=x.device, dtype=torch.float32)
 
@@ -140,12 +143,15 @@ class _FusedSoftcapCEFn(torch.autograd.Function):
                 num_warps=8,
             )
             if need_dx:
-                dx[start:end] = raw @ w
+                torch.mm(raw, w, out=dx[start:end])
             if need_dw:
-                dw.add_(torch.mm(raw.t(), xc))
+                if dw is None:
+                    dw = torch.mm(raw.t(), xc)
+                else:
+                    dw.addmm_(raw.t(), xc)
             del raw
 
-        ctx.save_for_backward(dx, dw.to(w.dtype) if dw is not None else None)
+        ctx.save_for_backward(dx, dw)
         return losses.sum() * inv_n, correct.sum()
 
     @staticmethod
@@ -171,7 +177,7 @@ def fused_softcap_causal_lm_loss(
     shift_labels: torch.Tensor | None = None,
     ignore_index: int = -100,
     num_items_in_batch: int | torch.Tensor | None = None,
-    chunk_size: int = 1024,
+    chunk_size: int = 2048,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Exact drop-in causal LM loss + token accuracy for softcapped large-vocab heads."""
     if shift_labels is not None:

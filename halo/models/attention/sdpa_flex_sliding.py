@@ -234,6 +234,85 @@ class _Fp32ScoreMatmul(torch.autograd.Function):
         return grad_query, grad_key_t
 
 
+_FA3_SLIDING_ATTR = "_flex_sliding_fa3_spec"
+_CAUSAL_TRIU_CACHE: dict[tuple[int, int, torch.device], torch.Tensor] = {}
+
+
+def _fa3_sliding_enabled() -> bool:
+    return env_flag("HALO_FA3_SLIDING", True)
+
+
+def _get_fa3_module():
+    if not _fa3_sliding_enabled():
+        return None
+    try:
+        import flash_attn_interface  # noqa: PLC0415
+
+        return flash_attn_interface
+    except ImportError:
+        return None
+
+
+def _is_dense_sliding_causal_mask(
+    attention_mask: torch.Tensor | None,
+    q_len: int,
+    kv_len: int,
+    sliding_window: int,
+) -> bool:
+    """True when ``attention_mask`` is None or a pure unpacked causal sliding-window mask. Cached per mask tensor."""
+    if q_len != kv_len:
+        return False
+    if attention_mask is None:
+        return True
+    if attention_mask.ndim != 4 or attention_mask.shape[1] != 1 or attention_mask.shape[-2:] != (q_len, kv_len):
+        return False
+    cache_key = (_FA3_SLIDING_ATTR, sliding_window)
+    cached = getattr(attention_mask, "_halo_fa3_sliding_cache", None)
+    if cached is not None and cache_key in cached:
+        return cached[cache_key]
+
+    positions = torch.arange(q_len, dtype=torch.int32, device=attention_mask.device)
+    win_start = (positions - (sliding_window - 1)).clamp(min=0)
+    is_pure = torch.ones((), dtype=torch.bool, device=attention_mask.device)
+    for row in attention_mask.to(torch.bool):
+        intervals = key_intervals(row[0])
+        if intervals is None:
+            is_pure.fill_(False)
+            break
+        first, last = intervals
+        is_pure &= ((last == positions) & (first == win_start)).all()
+
+    result = bool(is_pure.item())
+    if cached is None:
+        cached = {}
+        attention_mask._halo_fa3_sliding_cache = cached
+    cached[cache_key] = result
+    return result
+
+
+def _fa3_sliding_attention(
+    fa3,
+    query: torch.Tensor,
+    key: torch.Tensor,
+    value: torch.Tensor,
+    scale: float,
+    sliding_window: int,
+) -> torch.Tensor:
+    """Hopper FlashAttention-3 for dense causal sliding-window layers (head_dim 128..256). Returns ``[B, S, H, D]``."""
+    query, key, value = to_autocast_dtype(query, key, value)
+    out = fa3.flash_attn_func(
+        query.transpose(1, 2),
+        key.transpose(1, 2),
+        value.transpose(1, 2),
+        softmax_scale=scale,
+        causal=True,
+        window_size=(sliding_window - 1, 0),
+    )
+    if isinstance(out, tuple):
+        out = out[0]
+    return out
+
+
 def _matmul_global_attention(
     query: torch.Tensor,
     key: torch.Tensor,
@@ -259,17 +338,19 @@ def _matmul_global_attention(
         scores.mul_(scaling)
     scores = scores.view(batch, kv_heads, group, q_len, kv_len)
     if causal:
-        allowed = torch.ones(q_len, kv_len, dtype=torch.bool, device=query.device).tril()
+        cache_key = (q_len, kv_len, query.device)
+        disallowed = _CAUSAL_TRIU_CACHE.get(cache_key)
+        if disallowed is None:
+            disallowed = torch.ones(q_len, kv_len, dtype=torch.bool, device=query.device).triu(diagonal=1)
+            _CAUSAL_TRIU_CACHE[cache_key] = disallowed
+        scores.masked_fill_(disallowed, torch.finfo(scores.dtype).min)
     elif attention_mask is not None:
         allowed = (
             attention_mask[:, :, None]
             if attention_mask.shape[1] == 1
             else attention_mask.view(batch, kv_heads, group, q_len, kv_len)
         )
-    else:
-        allowed = None
-    if allowed is not None:
-        scores = scores.masked_fill(~allowed, torch.finfo(scores.dtype).min)
+        scores.masked_fill_(~allowed, torch.finfo(scores.dtype).min)
     # Rebound, so the fp32 logits are freed before the 16-bit copy of the weights is made.
     scores = torch.softmax(scores, dim=-1)
     out = torch.matmul(scores.to(query.dtype).view(batch, kv_heads, group * q_len, kv_len), value)
@@ -440,6 +521,25 @@ def flex_sliding_attention(
     )
     scale = query.shape[-1] ** -0.5 if scaling is None else scaling
     causal = getattr(module, "is_causal", False) if is_causal is None else is_causal
+    if (
+        eligible
+        and causal
+        and sliding_window is not None
+        and 128 <= query.shape[-1] <= FLASH_MAX_HEAD_DIM
+        and query.shape[-1] == value.shape[-1]
+        and query.dtype in (torch.bfloat16, torch.float16)
+    ):
+        fa3 = _get_fa3_module()
+        if fa3 is not None and _is_dense_sliding_causal_mask(
+            attention_mask, query.shape[-2], key.shape[-2], sliding_window
+        ):
+            return _fa3_sliding_attention(fa3, query, key, value, scale, sliding_window), None
+    fits_matmul = (
+        mem_efficient_only
+        and query.shape[:-1].numel() * key.shape[-2] * _SAVED_BYTES_PER_SCORE <= MATMUL_GLOBAL_BUDGET_BYTES
+    )
+    if fits_matmul and not (key is value and query.shape[-2] >= 2048 and supports_wide_head_triton(query, key, value)):
+        return _matmul_global_attention(query, key, value, attention_mask, scale, causal), None
     if mem_efficient_only and causal and supports_wide_head_triton(query, key, value):
         pure_causal = attention_mask is None
         if not pure_causal and _varlen_serves(query, key, attention_mask):
@@ -447,18 +547,11 @@ def flex_sliding_attention(
             if docs is not None:
                 cu, max_len = docs
                 pure_causal = max_len == query.shape[-2] and cu.numel() == query.shape[0] + 1
-        if pure_causal:
-            seq_len = query.shape[-2]
-            if (key is value and seq_len >= 1024) or (key is not value and seq_len >= 4096):
-                q_c, k_c, v_c = to_autocast_dtype(query, key, value)
-                if key is value:
-                    v_c = k_c
-                return wide_head_causal_attention(q_c, k_c, v_c, scale), None
-    if (
-        mem_efficient_only
-        and query.shape[:-1].numel() * key.shape[-2] * _SAVED_BYTES_PER_SCORE <= MATMUL_GLOBAL_BUDGET_BYTES
-    ):
-        return _matmul_global_attention(query, key, value, attention_mask, scale, causal), None
+        if pure_causal and query.shape[-2] >= 2048:
+            q_c, k_c, v_c = to_autocast_dtype(query, key, value)
+            if key is value:
+                v_c = k_c
+            return wide_head_causal_attention(q_c, k_c, v_c, scale), None
     if eligible and _flex_serves(module, query, key, value, attention_mask, sliding_window, scaling):
         block_masks = row_block_masks(attention_mask)
         if block_masks is not None:
