@@ -41,6 +41,30 @@ def resolve_softcap_denominator(
     return float((targets != ignore_index).sum().clamp(min=1).item())
 
 
+def resolve_softcap_device_inv_denom(
+    labels: torch.Tensor | None,
+    shift_labels: torch.Tensor | None,
+    num_items_in_batch: int | float | torch.Tensor | None,
+    ignore_index: int = -100,
+) -> torch.Tensor | None:
+    """Compute ``1 / denom`` on-device in float64 (matching Python's double-precision reciprocal) cast to float32,
+    or ``0.0`` for non-positive denominators, avoiding any host ``.item()`` sync. Returns ``None`` for CPU/scalar
+    denominators where the host path incurs no GPU sync."""
+    if not env_flag("HALO_SOFTCAP_DEVICE_DENOM", True):
+        return None
+    if num_items_in_batch is not None:
+        if not (isinstance(num_items_in_batch, torch.Tensor) and num_items_in_batch.is_cuda):
+            return None
+        d = num_items_in_batch.detach().to(dtype=torch.float64).reshape(())
+        safe_d = torch.where(d > 0.0, d, 1.0)
+        return torch.where(d > 0.0, 1.0 / safe_d, 0.0).to(dtype=torch.float32).reshape(1)
+    targets = shift_labels if shift_labels is not None else labels[..., 1:]
+    if not targets.is_cuda:
+        return None
+    d = (targets != ignore_index).sum().clamp(min=1).to(dtype=torch.float64)
+    return (1.0 / d).to(dtype=torch.float32).reshape(1)
+
+
 if triton is not None:
 
     @triton.jit
@@ -54,7 +78,7 @@ if triton is not None:
         SOFTCAP: tl.constexpr,
         INV_SOFTCAP: tl.constexpr,
         IGNORE_INDEX: tl.constexpr,
-        INV_N,
+        INV_N_PTR,
         COMPUTE_GRAD: tl.constexpr,
         BLOCK_V: tl.constexpr,
     ):
@@ -62,7 +86,8 @@ if triton is not None:
         y = tl.load(TARGETS_PTR + row)
         row_ptr = LOGITS_PTR + row * stride_row
 
-        if y == IGNORE_INDEX:
+        inv_n = tl.load(INV_N_PTR).to(tl.float32)
+        if y == IGNORE_INDEX or inv_n == 0.0:
             tl.store(LOSS_PTR + row, 0.0)
             tl.store(CORRECT_PTR + row, 0.0)
             if COMPUTE_GRAD:
@@ -104,7 +129,7 @@ if triton is not None:
                 z = t * SOFTCAP
                 prob = tl.exp(z - lse)
                 grad_z = prob - tl.where(cols == y, 1.0, 0.0)
-                grad_x = grad_z * (1.0 - t * t) * INV_N
+                grad_x = grad_z * (1.0 - t * t) * inv_n
                 tl.store(row_ptr + cols, grad_x.to(tl.bfloat16), mask=mask)
 
 
@@ -117,14 +142,13 @@ class _FusedSoftcapCEFn(torch.autograd.Function):
         y: torch.Tensor,
         softcap: float,
         ignore_index: int,
-        denom: float,
+        inv_n: torch.Tensor,
         chunk_size: int,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         if triton is None:
             raise RuntimeError("Triton is required for fused softcap cross-entropy.")
         N, _ = x.shape
         V = w.shape[0]
-        inv_n = 1.0 / denom
         need_dx = ctx.needs_input_grad[0]
         need_dw = ctx.needs_input_grad[1]
         compute_grad = need_dx or need_dw
@@ -150,7 +174,7 @@ class _FusedSoftcapCEFn(torch.autograd.Function):
                 SOFTCAP=softcap,
                 INV_SOFTCAP=1.0 / softcap,
                 IGNORE_INDEX=ignore_index,
-                INV_N=inv_n,
+                INV_N_PTR=inv_n,
                 COMPUTE_GRAD=compute_grad,
                 BLOCK_V=8192,
                 num_warps=8,
@@ -165,7 +189,7 @@ class _FusedSoftcapCEFn(torch.autograd.Function):
             del raw
 
         ctx.save_for_backward(dx, dw)
-        return losses.sum() * inv_n, correct.sum()
+        return losses.sum() * inv_n.squeeze(0), correct.sum()
 
     @staticmethod
     def backward(ctx, grad_loss: torch.Tensor, grad_correct: torch.Tensor):
@@ -202,17 +226,22 @@ def fused_softcap_causal_lm_loss(
         flat_labels = labels[..., 1:].reshape(-1)
 
     valid_count = (flat_labels != ignore_index).sum()
-    denom = (
-        resolve_softcap_denominator(labels, shift_labels, num_items_in_batch, ignore_index)
-        if num_items_in_batch is not None
-        else float(valid_count.clamp(min=1).item())
-    )
-    if denom <= 0.0:
-        zero = flat_hidden.sum() * 0.0
-        return zero.float(), torch.zeros((), device=flat_hidden.device, dtype=torch.float32)
+    inv_n_dev = resolve_softcap_device_inv_denom(labels, shift_labels, num_items_in_batch, ignore_index)
+    if inv_n_dev is None:
+        denom = (
+            resolve_softcap_denominator(labels, shift_labels, num_items_in_batch, ignore_index)
+            if num_items_in_batch is not None
+            else float(valid_count.clamp(min=1).item())
+        )
+        if denom <= 0.0:
+            zero = flat_hidden.sum() * 0.0
+            if lm_head_weight.requires_grad:
+                zero = zero + lm_head_weight.sum() * 0.0
+            return zero.float(), torch.zeros((), device=flat_hidden.device, dtype=torch.float32)
+        inv_n_dev = torch.tensor([1.0 / denom], device=flat_hidden.device, dtype=torch.float32)
 
     loss, correct_sum = _FusedSoftcapCEFn.apply(
-        flat_hidden, lm_head_weight, flat_labels, float(softcap), int(ignore_index), denom, int(chunk_size)
+        flat_hidden, lm_head_weight, flat_labels, float(softcap), int(ignore_index), inv_n_dev, int(chunk_size)
     )
     token_acc = correct_sum / valid_count.clamp(min=1).to(torch.float32)
     return loss, token_acc

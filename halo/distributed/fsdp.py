@@ -36,7 +36,7 @@ from halo.models.introspection.module_tree import (
 from halo.models.introspection.param_roles import FP32_INTERLAYER_RESIDUAL_ATTR, fp32_pinned_names
 from halo.models.introspection.unwrapping import base_transformers_model
 from halo.models.mtp.head import find_mtp_head
-from halo.runtime.collectives import nccl_safe_broadcast
+from halo.runtime.collectives import cpu_control_group, nccl_safe_broadcast
 from halo.runtime.dtensor import to_local
 from halo.runtime.ranks import is_global_main_process
 
@@ -298,12 +298,23 @@ def _agree_unsharded_grad_presence(group: FSDPParamGroup) -> None:
         fsdp_param.unsharded_param.grad is not None or fsdp_param.unsharded_accumulated_grad is not None
         for fsdp_param in trainable
     ]
-    present = torch.tensor(local, dtype=torch.uint8, device=group.device)
-    # MAX along the shard dim, then along the replicate dim, is the MAX over every rank of an HSDP mesh.
-    if isinstance(group.mesh_info, FSDPMeshInfo):
-        dist.all_reduce(present, op=dist.ReduceOp.MAX, group=group._reduce_scatter_process_group)
-    if isinstance(group.mesh_info, DDPMeshInfo):
-        dist.all_reduce(present, op=dist.ReduceOp.MAX, group=group._all_reduce_process_group)
+    is_fsdp = isinstance(group.mesh_info, FSDPMeshInfo)
+    is_ddp = isinstance(group.mesh_info, DDPMeshInfo)
+    g_rs = cpu_control_group(group._reduce_scatter_process_group) if is_fsdp else None
+    g_ar = cpu_control_group(group._all_reduce_process_group) if is_ddp else None
+    if (not is_fsdp or g_rs is not None) and (not is_ddp or g_ar is not None):
+        present = torch.tensor(local, dtype=torch.uint8, device="cpu")
+        if g_rs is not None:
+            dist.all_reduce(present, op=dist.ReduceOp.MAX, group=g_rs)
+        if g_ar is not None:
+            dist.all_reduce(present, op=dist.ReduceOp.MAX, group=g_ar)
+    else:
+        present = torch.tensor(local, dtype=torch.uint8, device=group.device)
+        # MAX along the shard dim, then along the replicate dim, is the MAX over every rank of an HSDP mesh.
+        if is_fsdp:
+            dist.all_reduce(present, op=dist.ReduceOp.MAX, group=group._reduce_scatter_process_group)
+        if is_ddp:
+            dist.all_reduce(present, op=dist.ReduceOp.MAX, group=group._all_reduce_process_group)
     for fsdp_param, here, anywhere in zip(trainable, local, present.tolist(), strict=True):
         if anywhere and not here:
             fsdp_param.unsharded_param.grad = torch.zeros_like(fsdp_param.unsharded_param)

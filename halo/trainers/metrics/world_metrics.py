@@ -9,7 +9,7 @@ from itertools import chain
 import torch
 import torch.distributed as dist
 
-from halo.runtime.collectives import collective_device
+from halo.runtime.collectives import collective_device, cpu_control_group
 from halo.runtime.ranks import is_multi_rank_run
 
 Count = torch.Tensor | float | int
@@ -308,6 +308,12 @@ def _world_states(
 def world_sums(values: Sequence[Count]) -> list[float]:
     """COLLECTIVE. One all-reduce read back once; every rank sends the same count, zeros with nothing to report. For a
     counter kept across steps, read where TRL's ``log`` would report one rank's."""
+    if is_multi_rank_run() and not any(torch.is_tensor(v) and v.is_cuda for v in values):
+        cpu_group = cpu_control_group(None)
+        if cpu_group is not None:
+            local = torch.tensor([float(v) for v in values], dtype=torch.float64, device="cpu")
+            dist.all_reduce(local, group=cpu_group)
+            return local.tolist()
     local = _column(values, _home_device(values) or collective_device())
     if is_multi_rank_run():
         local = local.to(collective_device())

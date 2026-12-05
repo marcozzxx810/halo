@@ -68,6 +68,8 @@ def rank_uniform_settings() -> dict[str, object]:
         "HALO_ADAMW_BF16_SM90_MAXNREG": env_int("HALO_ADAMW_BF16_SM90_MAXNREG", 0),
         "HALO_ADAMW_BF16_CACHE_TABLES": env_flag("HALO_ADAMW_BF16_CACHE_TABLES", True),
         "HALO_BATCHED_FLEX_SLIDING": env_flag("HALO_BATCHED_FLEX_SLIDING", True),
+        "HALO_CPU_CONTROL_COLLECTIVES": env_flag("HALO_CPU_CONTROL_COLLECTIVES", True),
+        "HALO_SOFTCAP_DEVICE_DENOM": env_flag("HALO_SOFTCAP_DEVICE_DENOM", True),
         "HALO_FP32_MATMUL_PRECISION": resolved_float32_matmul_precision(),
         "HALO_WEIGHT_SYNC_GATHER_AHEAD": weight_sync_gather_ahead(),
         "HALO_WEIGHT_SYNC_PARITY_PROBE": resolve_parity_probe_mode(),

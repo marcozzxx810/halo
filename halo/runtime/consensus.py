@@ -15,7 +15,7 @@ from torch.distributed import distributed_c10d as c10d
 
 from halo.env import store_timeout
 from halo.log import KEY_PREVIEW_COUNT
-from halo.runtime.collectives import broadcast_from_rank0, collective_device
+from halo.runtime.collectives import broadcast_from_rank0, collective_device, cpu_control_group
 from halo.runtime.ranks import get_global_rank, get_global_world_size, is_global_main_process, is_multi_rank_run
 
 logger = logging.getLogger(__name__)
@@ -113,6 +113,11 @@ def rank_max(values: list[int], group: dist.ProcessGroup | None = None) -> list[
     """COLLECTIVE: each int64 value's MAX across ``group`` (default: the world) in one fixed-size all-reduce."""
     if not is_multi_rank_run():
         return list(values)
+    cpu_group = cpu_control_group(group)
+    if cpu_group is not None:
+        reduced = torch.tensor(values, dtype=torch.int64, device="cpu")
+        dist.all_reduce(reduced, op=dist.ReduceOp.MAX, group=cpu_group)
+        return reduced.tolist()
     reduced = torch.tensor(values, dtype=torch.int64, device=collective_device(group))
     dist.all_reduce(reduced, op=dist.ReduceOp.MAX, group=group)
     return reduced.tolist()
