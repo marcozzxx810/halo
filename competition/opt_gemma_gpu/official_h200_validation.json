@@ -1,50 +1,12 @@
 {
-  "schema": "opt_gemma_gpu_official_h200_validation_v4",
-  "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
-  "measured_code_commit": "2a4d82189fad26429b7e747cd33e208c470f5d0a",
-  "row": "gemma4-26b-a4b-sft-ep2",
-  "config": "scripts/benchmarks/reference/configs/gemma4-26b-a4b-sft-ep2.yaml",
-  "gpu_name": "NVIDIA H200",
-  "world_size": 2,
+  "base_sha": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "head_sha": "e7df53350a12ba004637204e458dad3fa6d939e2",
+  "row_id": "gemma4-26b-a4b-sft-ep2",
   "nvidia_smi": [
     "0, NVIDIA H200, 143771 MiB, 620.70.06, 9.0",
     "1, NVIDIA H200, 143771 MiB, 620.70.06, 9.0"
   ],
-  "versions": {
-    "cuda": "13.0",
-    "ngc_pytorch": "26.03",
-    "torch": "2.11.0+cu130",
-    "transformers": "5.24.1"
-  },
-  "model": {
-    "id": "google/gemma-4-26B-A4B-it",
-    "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
-  },
-  "kit_modified": false,
-  "head_changed_during_run": false,
-  "points_complete": true,
-  "points_missing": [],
-  "points_outside_row": [],
-  "repeats": 3,
-  "steps": 25,
-  "seed": 42,
-  "wall_seconds": 4327.4,
-  "launch_seconds": 5064.2,
-  "launches": 65,
-  "verdict": {
-    "gain": 1.2516518842060755,
-    "points_measured": 5,
-    "points_outside_noise": 3,
-    "points_fit_on_head_only": [],
-    "failed": [],
-    "pass": true
-  },
-  "head_modified": false,
-  "rc_gate": 0,
-  "gate_failures": [],
-  "rc_run": 0,
-  "rc_report": 0,
-  "container_validations": {
+  "validations": {
     "ruff_check": {
       "rc": 0,
       "tail": [
@@ -54,7 +16,7 @@
     "ruff_format": {
       "rc": 0,
       "tail": [
-        "24 files already formatted"
+        "31 files already formatted"
       ]
     },
     "docs_links": {
@@ -62,20 +24,1632 @@
       "tail": [
         "OK: every relative link, anchor and code reference resolves"
       ]
+    },
+    "cpu_v5_and_related": {
+      "rc": 0,
+      "tail": [
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..........uuuuu [ 99%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 99%]",
+        "uuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 99%]",
+        "uuuuuuuuuu..                                                             [100%]",
+        "=============================== warnings summary ===============================",
+        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1",
+        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1: DeprecationWarning: Importing from torchao.dtypes.uintx.dyn_int8_act_int4_wei_cpu_layout is deprecated. Please use 'from torchao.prototype.dtypes import Int8DynamicActInt4WeightCPULayout' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.",
+        "    from .dyn_int8_act_int4_wei_cpu_layout import (",
+        "",
+        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22",
+        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22: DeprecationWarning: Importing from torchao.dtypes.uintx.uintx_layout is deprecated. Please use 'from torchao.prototype.dtypes import UintxLayout, UintxTensor' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.",
+        "    from .uintx_layout import (",
+        "",
+        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23",
+        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details. ",
+        "    from .uintx.block_sparse_layout import BlockSparseLayout",
+        "",
+        "../../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings",
+        "  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.",
+        "    warnings.warn(",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "201 passed, 17 warnings, 1107 subtests passed in 46.86s"
+      ]
+    },
+    "gpu_adamw_v5_parity": {
+      "rc": 0,
+      "tail": [
+        "[Rank 0]   PASS: sm90_v5_bitwise",
+        "[Rank 0] ",
+        "--- checks ---",
+        "[Rank 0]   sm90_v5_bitwise: PASS",
+        "[Rank 0] ",
+        "RESULT: PASS",
+        "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"sm90_v5_bitwise\": true}, \"metrics\": {}}"
+      ]
+    },
+    "gpu_adamw_sm90_parity": {
+      "rc": 0,
+      "tail": [
+        "[Rank 0]   PASS: bitwise_multi_and_staging",
+        "[Rank 0]   PASS: noncontiguous_rejected",
+        "[Rank 0] ",
+        "--- checks ---",
+        "[Rank 0]   bitwise_multi_and_staging: PASS",
+        "[Rank 0]   noncontiguous_rejected: PASS",
+        "[Rank 0] ",
+        "RESULT: PASS",
+        "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"bitwise_multi_and_staging\": true, \"noncontiguous_rejected\": true}, \"metrics\": {}}"
+      ]
+    },
+    "gpu_softcap_denom_parity": {
+      "rc": 0,
+      "tail": [
+        "[Rank 0]   PASS: early_late_exact",
+        "[Rank 0] ",
+        "--- checks ---",
+        "[Rank 0]   early_late_exact: PASS",
+        "[Rank 0] ",
+        "RESULT: PASS",
+        "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"early_late_exact\": true}, \"metrics\": {}}"
+      ]
+    },
+    "gpu_adamw_fused_2gpu": {
+      "rc": 0,
+      "tail": [
+        "[Rank 0]   PASS: fused_kernel_matches_per_parameter_kernel",
+        "[Rank 0]   PASS: step_matches_per_parameter_optimizer",
+        "[Rank 0]   PASS: fsdp2_shards_match",
+        "[Rank 0]   PASS: resumed_state_matches",
+        "[Rank 0]   PASS: device_skip_is_exact",
+        "[Rank 0]   PASS: scale_shapes_match",
+        "[Rank 0]   PASS: fused_scale_steps_run_back_to_back",
+        "[Rank 0] ",
+        "--- metrics ---",
+        "  tokens/s/GPU      : None",
+        "  cluster tokens/s  : None",
+        "  peak mem (GiB)    : None",
+        "  avg step time (s) : None",
+        "[Rank 0] ",
+        "--- checks ---",
+        "[Rank 0]   fused_kernel_matches_per_parameter_kernel: PASS",
+        "[Rank 0]   step_matches_per_parameter_optimizer: PASS",
+        "[Rank 0]   fsdp2_shards_match: PASS",
+        "[Rank 0]   resumed_state_matches: PASS",
+        "[Rank 0]   device_skip_is_exact: PASS",
+        "[Rank 0]   scale_shapes_match: PASS",
+        "[Rank 0]   fused_scale_steps_run_back_to_back: PASS",
+        "[Rank 0] ",
+        "RESULT: PASS",
+        "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"fused_kernel_matches_per_parameter_kernel\": true, \"step_matches_per_parameter_optimizer\": true, \"fsdp2_shards_match\": true, \"resumed_state_matches\": true, \"device_skip_is_exact\": true, \"scale_shapes_match\": true, \"fused_scale_steps_run_back_to_back\": true}, \"metrics\": {\"host_ms_per_step_400_params_fused\": 4.151414399998998, \"host_ms_per_step_400_params_per_parameter\": 10.526317599999402, \"gpu_ms_per_step_qwen3_8b_fsdp8_fused\": 3.5597119331359863, \"gpu_ms_per_step_qwen3_8b_fsdp8_per_parameter\": 4.681888103485107, \"gpu_time_ratio_qwen3_8b_fsdp8\": 0.7603154655674503, \"gpu_ms_per_step_qwen3_8b_fsdp64_fused\": 0.5323200225830078, \"gpu_ms_per_step_qwen3_8b_fsdp64_per_parameter\": 1.5223679542541504, \"gpu_time_ratio_qwen3_8b_fsdp64\": 0.34966580917279355, \"gpu_ms_per_step_qwen3_8b_180_layers_fsdp32_fused\": 3.9473280906677246, \"gpu_ms_per_step_qwen3_8b_180_layers_fsdp32_per_parameter_host_bound\": 57.8732795715332}}"
+      ]
+    },
+    "gpu_flex_sliding_batched_new": {
+      "rc": 0,
+      "tail": [
+        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22",
+        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22: DeprecationWarning: Importing from torchao.dtypes.uintx.uintx_layout is deprecated. Please use 'from torchao.prototype.dtypes import UintxLayout, UintxTensor' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.",
+        "    from .uintx_layout import (",
+        "",
+        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23",
+        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details. ",
+        "    from .uintx.block_sparse_layout import BlockSparseLayout",
+        "",
+        "../../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings",
+        "  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.",
+        "    warnings.warn(",
+        "",
+        "tests/gpu/kernels/test_sdpa_flex_sliding.py::test_identical_rows_are_bitwise_equal_batched",
+        "  /usr/local/lib/python3.12/dist-packages/torch/nn/attention/flex_attention.py:1704: UserWarning: flex_attention called without torch.compile() - this will use an unfused implementation that materializes the full scores matrix instead of generating a fused kernel.",
+        "  ",
+        "  SOLUTION: Use torch.compile(flex_attention)(...)",
+        "  ",
+        "  If you want to debug your score_mod/mask_mod, you can set:",
+        "  torch.nn.attention.flex_attention._FLEX_ATTENTION_DISABLE_COMPILE_DEBUG = True",
+        "  ",
+        "  This will allow you to use print statements or breakpoints. Note: This doesn't work with the backwards pass and may produce incorrect results.",
+        "    _warn_once(",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "5 passed, 17 deselected, 18 warnings in 64.71s (0:01:04)"
+      ]
+    },
+    "gpu_sdpa_flex_sliding_full": {
+      "rc": 1,
+      "tail": [
+        "",
+        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23",
+        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details. ",
+        "    from .uintx.block_sparse_layout import BlockSparseLayout",
+        "",
+        "../../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings",
+        "  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.",
+        "    warnings.warn(",
+        "",
+        "tests/gpu/kernels/test_sdpa_flex_sliding.py::test_global_layers_leave_matmul_past_the_budget",
+        "  /usr/local/lib/python3.12/dist-packages/torch/nn/attention/flex_attention.py:1704: UserWarning: flex_attention called without torch.compile() - this will use an unfused implementation that materializes the full scores matrix instead of generating a fused kernel.",
+        "  ",
+        "  SOLUTION: Use torch.compile(flex_attention)(...)",
+        "  ",
+        "  If you want to debug your score_mod/mask_mod, you can set:",
+        "  torch.nn.attention.flex_attention._FLEX_ATTENTION_DISABLE_COMPILE_DEBUG = True",
+        "  ",
+        "  This will allow you to use print statements or breakpoints. Note: This doesn't work with the backwards pass and may produce incorrect results.",
+        "    _warn_once(",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "=========================== short test summary info ============================",
+        "ERROR tests/gpu/kernels/test_sdpa_flex_sliding.py::test_flex_sliding_wiring_matches_sdpa",
+        "ERROR tests/gpu/kernels/test_sdpa_flex_sliding.py::test_a_non_gemma_sliding_model_matches_sdpa",
+        "20 passed, 18 warnings, 2 errors in 65.33s (0:01:05)"
+      ]
     }
   },
-  "derived": {
-    "raw_five_point_geomean": 1.273015408057064,
-    "formula": "exp(mean(log(head_rate / base_rate))) over the five unique points both sides fit",
-    "points_faster_than_base": 5,
-    "throughput_regressions": 0,
-    "all_seven_checks_pass_each_fitting_point": true,
-    "optimizer_update_record_pass_each_fitting_point": true
-  },
-  "artifact_sha256": {
-    "official_h200_report.txt": "d6bb7fc3fd39e75550bbad65dd618a833faf5ba34eb4f8c0a3390b8b23a3e0ef",
-    "official_h200_result.json": "58c7dc04f831f65c9c478cd8c04ae5752aa5ec63a007ba6451a2ccb74e2b24b9"
-  },
-  "source_summary_sha256": "ac6661ec00559809037d677304b667697be731fe28eca65df3db376d27189535",
-  "scope": "Condensed from the supplied official_v4_summary.json and result.json; packaging launched no GPU jobs."
+  "rc_gate": 0,
+  "gate_failures": [],
+  "rc_run": 0,
+  "rc_report": 0,
+  "report_lines": [
+    "gemma4-26b-a4b-sft-ep2: base db5cca3f2f52, head e7df53350a12",
+    "point                    base tokens/s/GPU   head tokens/s/GPU  speedup  base GiB  head GiB  checks",
+    "seq 1k, batch 1                    2,963.5             3,284.6    1.108     101.7     100.4  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok",
+    "seq 1k, batch 6                    2,821.3             8,714.9    3.089     135.4     125.9  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok",
+    "seq 2k, batch 1                    5,376.5             5,728.1    1.000     101.8     100.4  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok (within noise)",
+    "seq 2k, batch 2                    7,458.1             8,372.7    1.123     117.9     112.5  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok",
+    "seq 4k, batch 1                    7,422.4             7,874.8    1.061     121.8     117.4  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok",
+    "seq 8k, batch 1                          -                   -        -         -         -  does not fit on base and head",
+    "seq 16k, batch 1                         -                   -        -         -         -  does not fit on base and head",
+    "seq 32k, batch 1                         -                   -        -         -         -  does not fit on base and head",
+    "gain (geometric mean over 5 of 8 points): 1.325 (+32.5%, 4 points outside noise)",
+    "",
+    "result:",
+    "  metric: tokens per second per GPU, geometric mean over the reference row's points",
+    "  unit: tokens/s/GPU",
+    "  repeats: 3",
+    "  seed: 42",
+    "  baseline: 4777.4",
+    "  value: 6328.1",
+    "  conditions: 'reference row gemma4-26b-a4b-sft-ep2 (scripts/benchmarks/reference/rows.yaml), 25 steps, one discarded warm-up",
+    "    launch per side, 3 interleaved repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 1.3246 (+32.46%):",
+    "    the geometric mean of the speedups of the 5 points both sides fit, a point within noise counted as 1.0 (seq 2k, batch",
+    "    1). Not measured: seq 8k, batch 1 does not fit on the base and head; seq 8k, largest batch that fits (1) does not fit",
+    "    on the base and head; seq 16k, batch 1 does not fit on the base and head; seq 16k, largest batch that fits (1) does not",
+    "    fit on the base and head; seq 32k, batch 1 does not fit on the base and head; seq 32k, largest batch that fits (1) does",
+    "    not fit on the base and head. Checks passed on every repeat: finite_loss, batch_digests, order, data, step1_loss, loss_band,",
+    "    loss_mean. Peak allocated GiB, base/head: seq 1k, batch 1 101.7/100.4; seq 1k, largest batch that fits (6) 135.4/125.9;",
+    "    seq 2k, batch 1 101.8/100.4; seq 2k, largest batch that fits (2) 117.9/112.5; seq 4k, batch 1 121.8/117.4; seq 4k, largest",
+    "    batch that fits (1) 121.8/117.4; seq 8k, batch 1 -/-; seq 8k, largest batch that fits (1) -/-; seq 16k, batch 1 -/-; seq",
+    "    16k, largest batch that fits (1) -/-; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-. Median seconds from",
+    "    launch to the end of step 1, base/head: seq 1k, batch 1 61.4/61.4; seq 1k, largest batch that fits (6) 60.1/63.5; seq",
+    "    2k, batch 1 58.0/58.3; seq 2k, largest batch that fits (2) 59.7/62.3; seq 4k, batch 1 60.2/59.5; seq 4k, largest batch",
+    "    that fits (1) 60.2/59.5; seq 8k, batch 1 -/-; seq 8k, largest batch that fits (1) -/-; seq 16k, batch 1 -/-; seq 16k,",
+    "    largest batch that fits (1) -/-; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-. Median seconds from launch",
+    "    to the start of the measured window, base/head: seq 1k, batch 1 62.9/63.0; seq 1k, largest batch that fits (6) 68.6/68.8;",
+    "    seq 2k, batch 1 59.7/59.8; seq 2k, largest batch that fits (2) 62.2/64.8; seq 4k, batch 1 62.9/62.0; seq 4k, largest batch",
+    "    that fits (1) 62.9/62.0; seq 8k, batch 1 -/-; seq 8k, largest batch that fits (1) -/-; seq 16k, batch 1 -/-; seq 16k,",
+    "    largest batch that fits (1) -/-; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-. Step-1 gradient norm,",
+    "    the base''s median and range and the head''s median, printed and not judged: seq 1k, batch 1 855.1 (850.1 to 858.6)/864.3;",
+    "    seq 1k, largest batch that fits (6) 769.9 (769.6 to 772.7)/771.0; seq 2k, batch 1 355.8 (355.8 to 355.8)/360.8; seq 2k,",
+    "    largest batch that fits (2) 316.8 (316.8 to 316.8)/322.0; seq 4k, batch 1 2,888.5 (2,888.5 to 2,888.5)/2,940.7; seq 4k,",
+    "    largest batch that fits (1) 2,888.5 (2,888.5 to 2,888.5)/2,940.7; seq 8k, batch 1 - (- to -)/-; seq 8k, largest batch",
+    "    that fits (1) - (- to -)/-; seq 16k, batch 1 - (- to -)/-; seq 16k, largest batch that fits (1) - (- to -)/-; seq 32k,",
+    "    batch 1 - (- to -)/-; seq 32k, largest batch that fits (1) - (- to -)/-. The update record, printed and not judged: the",
+    "    fewest parameters an optimizer step ran over while they held a gradient, base/head, and whether every repeat''s optimizer",
+    "    steps matched the first base repeat''s: seq 1k, batch 1 627/627, as the first base repeat; seq 1k, largest batch that",
+    "    fits (6) 627/627, as the first base repeat; seq 2k, batch 1 627/627, as the first base repeat; seq 2k, largest batch that",
+    "    fits (2) 627/627, as the first base repeat; seq 4k, batch 1 627/627, as the first base repeat; seq 4k, largest batch that",
+    "    fits (1) 627/627, as the first base repeat.'",
+    "  points:",
+    "  - label: seq 1k, batch 1",
+    "    baseline: 2963.5",
+    "    value: 3284.6",
+    "  - label: seq 1k, largest batch that fits (6)",
+    "    baseline: 2821.3",
+    "    value: 8714.9",
+    "  - label: seq 2k, batch 1",
+    "    baseline: 5376.5",
+    "    value: 5728.1",
+    "  - label: seq 2k, largest batch that fits (2)",
+    "    baseline: 7458.1",
+    "    value: 8372.7",
+    "  - label: seq 4k, batch 1",
+    "    baseline: 7422.4",
+    "    value: 7874.8",
+    "  - label: seq 4k, largest batch that fits (1)",
+    "    baseline: 7422.4",
+    "    value: 7874.8",
+    ""
+  ],
+  "result_json": {
+    "row": "gemma4-26b-a4b-sft-ep2",
+    "method": "sft",
+    "launcher": "torchrun",
+    "unit": "tokens",
+    "model": {
+      "id": "google/gemma-4-26B-A4B-it",
+      "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+    },
+    "cpus_pinned": null,
+    "warm_up": "run",
+    "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+    "head_commit": "e7df53350a12ba004637204e458dad3fa6d939e2",
+    "head": {
+      "commit": "e7df53350a12ba004637204e458dad3fa6d939e2",
+      "modified": false,
+      "changes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "head_changed_during_run": false,
+    "config": "scripts/benchmarks/reference/configs/gemma4-26b-a4b-sft-ep2.yaml",
+    "kit": {
+      "scripts/benchmarks/reference/canonical.py": {
+        "head": "334a061279052b0dcccd49f5812c45c4071773c7648d0c2396c847d108c415ec",
+        "base": "334a061279052b0dcccd49f5812c45c4071773c7648d0c2396c847d108c415ec"
+      },
+      "scripts/benchmarks/reference/compare.py": {
+        "head": "efa3e05b0ca11f247a03fbe4b2fd40e36817fe54b2347093ef78a568c124f1d2",
+        "base": "efa3e05b0ca11f247a03fbe4b2fd40e36817fe54b2347093ef78a568c124f1d2"
+      },
+      "scripts/benchmarks/reference/configs/gemma4-26b-a4b-dpo-lora-ep8.yaml": {
+        "head": "ae516465079fa62e1abc12b6e299258bbd7ea8e400dc15e2680281ad45312931",
+        "base": "ae516465079fa62e1abc12b6e299258bbd7ea8e400dc15e2680281ad45312931"
+      },
+      "scripts/benchmarks/reference/configs/gemma4-26b-a4b-embedding-ep8.yaml": {
+        "head": "65c4df482479061d152ee007bbad09d704d8545996265bfae38c779d5587ccf8",
+        "base": "65c4df482479061d152ee007bbad09d704d8545996265bfae38c779d5587ccf8"
+      },
+      "scripts/benchmarks/reference/configs/gemma4-26b-a4b-offline-grpo-ep8.yaml": {
+        "head": "0b66e6b04be315c62c2e760438e24e3cb990701c46c654c03edb15db8f59fa6c",
+        "base": "0b66e6b04be315c62c2e760438e24e3cb990701c46c654c03edb15db8f59fa6c"
+      },
+      "scripts/benchmarks/reference/configs/gemma4-26b-a4b-reward-ep8.yaml": {
+        "head": "504d633aa319e6b81ff118b4c812b4f6ba7eac43cf68874dc6601324d9d5e638",
+        "base": "504d633aa319e6b81ff118b4c812b4f6ba7eac43cf68874dc6601324d9d5e638"
+      },
+      "scripts/benchmarks/reference/configs/gemma4-26b-a4b-self-distill-ep8.yaml": {
+        "head": "1b6aa6b0f652387f92d16cda4b9dd0e8b29b114e010860bbeaec4e19178fd7b4",
+        "base": "1b6aa6b0f652387f92d16cda4b9dd0e8b29b114e010860bbeaec4e19178fd7b4"
+      },
+      "scripts/benchmarks/reference/configs/gemma4-26b-a4b-sft-ep2.yaml": {
+        "head": "50909f3b0f11be103530031aefac5a4c2866575f7840cfaae30b6beabddd0c19",
+        "base": "50909f3b0f11be103530031aefac5a4c2866575f7840cfaae30b6beabddd0c19"
+      },
+      "scripts/benchmarks/reference/configs/gemma4-26b-a4b-sft-ep8.yaml": {
+        "head": "d47bf172e42776cc062e0d826146681fdab93bb4a8fe46b9500f6e093d985b9c",
+        "base": "d47bf172e42776cc062e0d826146681fdab93bb4a8fe46b9500f6e093d985b9c"
+      },
+      "scripts/benchmarks/reference/configs/gemma4-26b-a4b-smpo-ep8.yaml": {
+        "head": "a3e90f68d8fdd89636cbfe4d5ace9a1ebed477a9be715ba134bef221534aa75f",
+        "base": "a3e90f68d8fdd89636cbfe4d5ace9a1ebed477a9be715ba134bef221534aa75f"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-classification-ep8.yaml": {
+        "head": "7af5db0f4ba9267b02863f52ed3f9792d26c2c77fbe5a6942cbc2ddad7f6994f",
+        "base": "7af5db0f4ba9267b02863f52ed3f9792d26c2c77fbe5a6942cbc2ddad7f6994f"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-dpo-lora-ep8.yaml": {
+        "head": "cde1a50c2607ce8190a47f78fdc6542ffc3656e1aa2e50c649e24e898407c2bb",
+        "base": "cde1a50c2607ce8190a47f78fdc6542ffc3656e1aa2e50c649e24e898407c2bb"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-embedding-ep8.yaml": {
+        "head": "2546c80411bd3fd6505ae65c541c60e9a91b6a547d618e85a78475b9dce77cdc",
+        "base": "2546c80411bd3fd6505ae65c541c60e9a91b6a547d618e85a78475b9dce77cdc"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-offline-grpo-ep8.yaml": {
+        "head": "cd3fd823e08e1295f39ae8c08d839a4d944f32aff70bb2ca9e0230baf34b3d67",
+        "base": "cd3fd823e08e1295f39ae8c08d839a4d944f32aff70bb2ca9e0230baf34b3d67"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-online-grpo-ep2.yaml": {
+        "head": "7b970cedeb9eef4e5b120f45f44fa06d4126a58253d0799c4539e66423d8f84a",
+        "base": "7b970cedeb9eef4e5b120f45f44fa06d4126a58253d0799c4539e66423d8f84a"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-reward-ep8.yaml": {
+        "head": "387d1858df945db288f7cef18b1bce251204410f3acb91f0ec2907681b591d16",
+        "base": "387d1858df945db288f7cef18b1bce251204410f3acb91f0ec2907681b591d16"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-self-distill-ep8.yaml": {
+        "head": "02720f3ef37f9775b8c80c5961df86b7cf7c7c9b26db4535d1c7c970750a7eab",
+        "base": "02720f3ef37f9775b8c80c5961df86b7cf7c7c9b26db4535d1c7c970750a7eab"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-sft-ep2.yaml": {
+        "head": "dd886a624f53d1d624ab702cc159263adb9b7945e7db4d7908cbde24b24a992d",
+        "base": "dd886a624f53d1d624ab702cc159263adb9b7945e7db4d7908cbde24b24a992d"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-sft-ep8-cp8.yaml": {
+        "head": "696eb9fe9c9862768cfcd55ed73239231ca8ef8dbefc3334349a5d327cb17788",
+        "base": "696eb9fe9c9862768cfcd55ed73239231ca8ef8dbefc3334349a5d327cb17788"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-sft-ep8.yaml": {
+        "head": "9c468e836c85c9e867cb6260c1091ede97e1c802eb253bf3a98757703838ac6b",
+        "base": "9c468e836c85c9e867cb6260c1091ede97e1c802eb253bf3a98757703838ac6b"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-sft-par-ep1.yaml": {
+        "head": "647859653f73042b40e42d4285ad7615ffb94b56bfcda7357b84c4a0c4329d19",
+        "base": "647859653f73042b40e42d4285ad7615ffb94b56bfcda7357b84c4a0c4329d19"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-sft-par-ep2.yaml": {
+        "head": "bed7bd3f6adeba62f5d57746c547e9bf13f748436c125cdd06e0f4be74a2bc48",
+        "base": "bed7bd3f6adeba62f5d57746c547e9bf13f748436c125cdd06e0f4be74a2bc48"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-sft-par-ep4-etp2.yaml": {
+        "head": "f6d4de8f5b094697bbe9383d740b747f70b2636a6ef88d7fb7eabc529b161367",
+        "base": "f6d4de8f5b094697bbe9383d740b747f70b2636a6ef88d7fb7eabc529b161367"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-sft-par-ep8-cp2.yaml": {
+        "head": "485164c57395965fee203741affae56c4420d08c00ad2292aee9b18739fd81db",
+        "base": "485164c57395965fee203741affae56c4420d08c00ad2292aee9b18739fd81db"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-sft-par-ep8-tp2.yaml": {
+        "head": "1b2488579b93385821bbd138118109775ff0b4fe042a416ad4ba8f14634559c5",
+        "base": "1b2488579b93385821bbd138118109775ff0b4fe042a416ad4ba8f14634559c5"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-sft-par-ep8.yaml": {
+        "head": "1c02109cd2b15e6caa7cf4cddbca208d25bcc2b97cf97ab28018c42a6b2c3032",
+        "base": "1c02109cd2b15e6caa7cf4cddbca208d25bcc2b97cf97ab28018c42a6b2c3032"
+      },
+      "scripts/benchmarks/reference/configs/gpt-oss-20b-smpo-ep8.yaml": {
+        "head": "15be6350129d76a27d8069e1ce543195ac8ad953b5df5848bd7372c51017e405",
+        "base": "15be6350129d76a27d8069e1ce543195ac8ad953b5df5848bd7372c51017e405"
+      },
+      "scripts/benchmarks/reference/configs/inkling2-mini-sft-lora-1gpu.yaml": {
+        "head": "087453508891542a410d0777c7bba1aed1707d62b84d0120cc8e3c678023a5e6",
+        "base": "087453508891542a410d0777c7bba1aed1707d62b84d0120cc8e3c678023a5e6"
+      },
+      "scripts/benchmarks/reference/configs/inkling2-small-sft-lora-ep4.yaml": {
+        "head": "23fa7db26222f8db931eb4c1d9c22304c2828f9bd58a472ceda1d912b82e7c8a",
+        "base": "23fa7db26222f8db931eb4c1d9c22304c2828f9bd58a472ceda1d912b82e7c8a"
+      },
+      "scripts/benchmarks/reference/configs/mistral-small-4-offline-grpo-ep8.yaml": {
+        "head": "0099f25e1bdd9d55f1f788ffddebfe68ff56fc9a4daa624f6c2859278f0a37d6",
+        "base": "0099f25e1bdd9d55f1f788ffddebfe68ff56fc9a4daa624f6c2859278f0a37d6"
+      },
+      "scripts/benchmarks/reference/configs/mistral-small-4-sft-ep8.yaml": {
+        "head": "f00e07704cdb542b519f2920a1ea0f474063b29ff92eda6b518e77406856410e",
+        "base": "f00e07704cdb542b519f2920a1ea0f474063b29ff92eda6b518e77406856410e"
+      },
+      "scripts/benchmarks/reference/configs/muse-glimmer-30b-offline-grpo-fsdp2.yaml": {
+        "head": "783eb9b2c16a2c2526c5ac52b680ec378c42328834b6d33a8b51ccbab55ba46e",
+        "base": "783eb9b2c16a2c2526c5ac52b680ec378c42328834b6d33a8b51ccbab55ba46e"
+      },
+      "scripts/benchmarks/reference/configs/muse-glimmer-30b-sft-cp2.yaml": {
+        "head": "4bc2d9edd5d5de8d5169ec4aa871ed809ba7e322e8ad1320f8f9f9b99653bd02",
+        "base": "4bc2d9edd5d5de8d5169ec4aa871ed809ba7e322e8ad1320f8f9f9b99653bd02"
+      },
+      "scripts/benchmarks/reference/configs/muse-glimmer-30b-sft-fsdp2.yaml": {
+        "head": "4803a8016457c90fda92e07e15f4d2bc675834cfee0474faa618bb04f9657ed6",
+        "base": "4803a8016457c90fda92e07e15f4d2bc675834cfee0474faa618bb04f9657ed6"
+      },
+      "scripts/benchmarks/reference/configs/muse-glimmer-30b-sft-lora-1gpu.yaml": {
+        "head": "b2b5558e2dba664a74075368da1f21d763c2afaaf749b5b8d0c9311ec7fb1f8b",
+        "base": "b2b5558e2dba664a74075368da1f21d763c2afaaf749b5b8d0c9311ec7fb1f8b"
+      },
+      "scripts/benchmarks/reference/configs/muse-glimmer-30b-sft-tp2.yaml": {
+        "head": "2f20d11bb33f2a4c2d6662468758f2205a85a46c7c58c113d9a4537f8238d960",
+        "base": "2f20d11bb33f2a4c2d6662468758f2205a85a46c7c58c113d9a4537f8238d960"
+      },
+      "scripts/benchmarks/reference/configs/muse-glimmer-30b-weight-sync-fsdp2.yaml": {
+        "head": "f9e72975f43886af9714ae33b71b67a2a72c0fb7465403f8a0fdc9f650e5bd5f",
+        "base": "f9e72975f43886af9714ae33b71b67a2a72c0fb7465403f8a0fdc9f650e5bd5f"
+      },
+      "scripts/benchmarks/reference/configs/muse-spark-open-offline-grpo-ep8.yaml": {
+        "head": "96dcb049074c8a1c4de12d91b1f5820d0a8a64292f076c6b5b22c9ef440f2387",
+        "base": "96dcb049074c8a1c4de12d91b1f5820d0a8a64292f076c6b5b22c9ef440f2387"
+      },
+      "scripts/benchmarks/reference/configs/muse-spark-open-sft-lora-ep8.yaml": {
+        "head": "e26daafded5a92ce5c8ee2d782057e231d3a54be2ca07e247d89d78215b736e7",
+        "base": "e26daafded5a92ce5c8ee2d782057e231d3a54be2ca07e247d89d78215b736e7"
+      },
+      "scripts/benchmarks/reference/configs/nemotron-3.5-lightning-dpo-ep8.yaml": {
+        "head": "2429185454b02a439a8e58ba55c6017f217c0896a799e944a68ba17e4ceaecdb",
+        "base": "2429185454b02a439a8e58ba55c6017f217c0896a799e944a68ba17e4ceaecdb"
+      },
+      "scripts/benchmarks/reference/configs/nemotron-3.5-lightning-offline-grpo-ep8.yaml": {
+        "head": "e6a7f63764ce8a68c99da661d99681babb7e46a745767a774d60e87dbdf1a8d4",
+        "base": "e6a7f63764ce8a68c99da661d99681babb7e46a745767a774d60e87dbdf1a8d4"
+      },
+      "scripts/benchmarks/reference/configs/nemotron-3.5-lightning-sft-ep8.yaml": {
+        "head": "2683b49bcb8b923a72bd1489ccf5713d1417d83c66a1065f2f53e6f4f6633bd0",
+        "base": "2683b49bcb8b923a72bd1489ccf5713d1417d83c66a1065f2f53e6f4f6633bd0"
+      },
+      "scripts/benchmarks/reference/configs/nemotron-3.5-lightning-sft-lora-ep8.yaml": {
+        "head": "43a925d4348e4cd64fedb0fa90530c469dd72f22171ec13395008a9bd11f7261",
+        "base": "43a925d4348e4cd64fedb0fa90530c469dd72f22171ec13395008a9bd11f7261"
+      },
+      "scripts/benchmarks/reference/configs/nemotron-3.5-lightning-smpo-ep8.yaml": {
+        "head": "4751f71191404c0493f1d24ca82448091f2efed0b376e4aa21f9e0a39c20dab1",
+        "base": "4751f71191404c0493f1d24ca82448091f2efed0b376e4aa21f9e0a39c20dab1"
+      },
+      "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml": {
+        "head": "5ec292d7736b23e1213c716bcad30267a3ee908d639c7bf9f32dd10f2f5a93ea",
+        "base": "5ec292d7736b23e1213c716bcad30267a3ee908d639c7bf9f32dd10f2f5a93ea"
+      },
+      "scripts/benchmarks/reference/configs/qwen3-4b-offline-grpo-1gpu.yaml": {
+        "head": "3a15b9d5f0614b7600fb01f468a6f41c0806e65fef95142aa24b983c988fdd0f",
+        "base": "3a15b9d5f0614b7600fb01f468a6f41c0806e65fef95142aa24b983c988fdd0f"
+      },
+      "scripts/benchmarks/reference/configs/qwen3-4b-sft-1gpu.yaml": {
+        "head": "df85e2d19fbe4bfb1e9d4f42aad19ca94fffb05a69e6c1ec2af8c0b880aa6aac",
+        "base": "df85e2d19fbe4bfb1e9d4f42aad19ca94fffb05a69e6c1ec2af8c0b880aa6aac"
+      },
+      "scripts/benchmarks/reference/configs/qwen3-4b-sft-lora-1gpu.yaml": {
+        "head": "4a12508d23c4207f99ae64e2fab528608a29db33dfae09e80ef49070c0809bb6",
+        "base": "4a12508d23c4207f99ae64e2fab528608a29db33dfae09e80ef49070c0809bb6"
+      },
+      "scripts/benchmarks/reference/configs/qwen3-8b-sft-cp2.yaml": {
+        "head": "4b7328db90f769e26e6956d6de3401767c9bac8fe0562c47bf6874342b0beb63",
+        "base": "4b7328db90f769e26e6956d6de3401767c9bac8fe0562c47bf6874342b0beb63"
+      },
+      "scripts/benchmarks/reference/configs/qwen3-8b-sft-fsdp2.yaml": {
+        "head": "9a06e402ed49f37b62141f681c0e7caf19868bc8094818b4fe0d327d47d25ca6",
+        "base": "9a06e402ed49f37b62141f681c0e7caf19868bc8094818b4fe0d327d47d25ca6"
+      },
+      "scripts/benchmarks/reference/configs/qwen3-8b-sft-tp2.yaml": {
+        "head": "75a1f0c463a7df0c3361802c05679fccc46007933cb2d3ed1e4b8007f0f7cff9",
+        "base": "75a1f0c463a7df0c3361802c05679fccc46007933cb2d3ed1e4b8007f0f7cff9"
+      },
+      "scripts/benchmarks/reference/configs/qwen3.5-35b-a3b-sft-ep8.yaml": {
+        "head": "f953ec11bab510aed4ce3b91fc187b862799dc33b7909445dfb7dc12b19f7dfe",
+        "base": "f953ec11bab510aed4ce3b91fc187b862799dc33b7909445dfb7dc12b19f7dfe"
+      },
+      "scripts/benchmarks/reference/configs/qwen3.5-9b-kto-fsdp2.yaml": {
+        "head": "a4ef6a76e30318b69c83b9c86634add7f658c07307d4c0c0b3062472a099fa1e",
+        "base": "a4ef6a76e30318b69c83b9c86634add7f658c07307d4c0c0b3062472a099fa1e"
+      },
+      "scripts/benchmarks/reference/data.py": {
+        "head": "6612ccef1a3e1f726aaf0b6d9534cae97c51023ac8757ce21a0f581508c74ef8",
+        "base": "6612ccef1a3e1f726aaf0b6d9534cae97c51023ac8757ce21a0f581508c74ef8"
+      },
+      "scripts/benchmarks/reference/host.py": {
+        "head": "5f574446dd8618078d6085160a1425649212ef2df420024234b5b930e5bd33a5",
+        "base": "5f574446dd8618078d6085160a1425649212ef2df420024234b5b930e5bd33a5"
+      },
+      "scripts/benchmarks/reference/judging.py": {
+        "head": "37f3181cfbd2abbc6168be30afe6be374cdb2a24ab9167dcf576d33b9b0ddabc",
+        "base": "37f3181cfbd2abbc6168be30afe6be374cdb2a24ab9167dcf576d33b9b0ddabc"
+      },
+      "scripts/benchmarks/reference/labelled_data.py": {
+        "head": "5f805ca7d197b885c8a89590a7e0ab9441c137e8d6f9771527d6178c18db50bc",
+        "base": "5f805ca7d197b885c8a89590a7e0ab9441c137e8d6f9771527d6178c18db50bc"
+      },
+      "scripts/benchmarks/reference/launching.py": {
+        "head": "c785ce19cb84d6ff03142c3f34a06107cf204883d5682f9ad1bf3f40f166bd77",
+        "base": "c785ce19cb84d6ff03142c3f34a06107cf204883d5682f9ad1bf3f40f166bd77"
+      },
+      "scripts/benchmarks/reference/preference_data.py": {
+        "head": "c7ba841ee4e64ef36878e51173814565fc6e4b5efada06509e70ab75fbfa29e8",
+        "base": "c7ba841ee4e64ef36878e51173814565fc6e4b5efada06509e70ab75fbfa29e8"
+      },
+      "scripts/benchmarks/reference/preparation.py": {
+        "head": "f03686383a126ed11047d0a58cc8a1d90835c44418d3e6009f99c3d7df9ea07d",
+        "base": "f03686383a126ed11047d0a58cc8a1d90835c44418d3e6009f99c3d7df9ea07d"
+      },
+      "scripts/benchmarks/reference/provenance.py": {
+        "head": "6c7d9bda014662c94b3d5c37665bea29c9c1894a8a226fe3866773cb6a84aed6",
+        "base": "6c7d9bda014662c94b3d5c37665bea29c9c1894a8a226fe3866773cb6a84aed6"
+      },
+      "scripts/benchmarks/reference/recording.py": {
+        "head": "da224509c6dd0096b8dc833ed6f301726652babf03cb8a7d6709c4d34ee959db",
+        "base": "da224509c6dd0096b8dc833ed6f301726652babf03cb8a7d6709c4d34ee959db"
+      },
+      "scripts/benchmarks/reference/rl_metrics.py": {
+        "head": "42f6de184b6e1bc6ca88806fdbfbe95035e30c7a191ad3b22b329425c3470f65",
+        "base": "42f6de184b6e1bc6ca88806fdbfbe95035e30c7a191ad3b22b329425c3470f65"
+      },
+      "scripts/benchmarks/reference/rollouts.py": {
+        "head": "94ac934bc24f882aed3ab40bf56e43b8715d9045ec13da1824cb1867c8875a47",
+        "base": "94ac934bc24f882aed3ab40bf56e43b8715d9045ec13da1824cb1867c8875a47"
+      },
+      "scripts/benchmarks/reference/rows.py": {
+        "head": "d04fbde7f6a55e7356676b4d004265532c6cf7c916ae74d4a588922e6e7f9d5a",
+        "base": "d04fbde7f6a55e7356676b4d004265532c6cf7c916ae74d4a588922e6e7f9d5a"
+      },
+      "scripts/benchmarks/reference/rows.yaml": {
+        "head": "dc9b1b2ffb49ab14c8ce13560b874b531c0f62e52acbe5ca483ca8750760e211",
+        "base": "dc9b1b2ffb49ab14c8ce13560b874b531c0f62e52acbe5ca483ca8750760e211"
+      },
+      "tests/common/equivalence/revisions.py": {
+        "head": "34a84b78f94219ccbb5ab2322cba199fb55440cf31d5eed713fb4a019c9def56",
+        "base": "34a84b78f94219ccbb5ab2322cba199fb55440cf31d5eed713fb4a019c9def56"
+      },
+      "tests/common/ports.py": {
+        "head": "d16162ddf249b2407162d50b7ef5f47e7e6e5f07b422445e16ef374e32973507",
+        "base": "d16162ddf249b2407162d50b7ef5f47e7e6e5f07b422445e16ef374e32973507"
+      },
+      "tests/common/repo.py": {
+        "head": "444633217890b095c15027d00621efbdbe227df17014c983c444a9f12e13f608",
+        "base": "444633217890b095c15027d00621efbdbe227df17014c983c444a9f12e13f608"
+      },
+      "scripts/__init__.py": {
+        "head": null,
+        "base": null
+      },
+      "scripts/benchmarks/__init__.py": {
+        "head": null,
+        "base": null
+      },
+      "tests/__init__.py": {
+        "head": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "base": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tests/common/__init__.py": {
+        "head": "ccc187b4d731f3e83a2a68657efa90df4c737a9022473171892bed340b53cc17",
+        "base": "ccc187b4d731f3e83a2a68657efa90df4c737a9022473171892bed340b53cc17"
+      },
+      "tests/common/equivalence/__init__.py": {
+        "head": "a8abd0f0c4cee2b1019dbc9d2e1fd59e70776412d577852043d578b8551f125d",
+        "base": "a8abd0f0c4cee2b1019dbc9d2e1fd59e70776412d577852043d578b8551f125d"
+      }
+    },
+    "kit_modified": false,
+    "gpu_name": "NVIDIA H200",
+    "world_size": 2,
+    "versions": {
+      "cuda": "13.0",
+      "ngc_pytorch": "26.03",
+      "torch": "2.11.0+cu130",
+      "transformers": "5.24.1"
+    },
+    "data_sha256": {
+      "1024": "8ffbbfe4de7da295bd8d0ae50f41bf7338f1b4d614e7ba4d417cfc9489f6b4a9",
+      "2048": "53d4756f9cee31c29f7fb1ee21752709f951ca348a35e2404e6c498519a59fc4",
+      "4096": "2467142bc0bfc77cfb6e88094b892284b422f3c598bbf6b787944735fbd543ab",
+      "8192": "6a6ef723229c51c850081864fe157b959d47be0b0acc2bcd4cee7a486ff995ac",
+      "16384": "5e28b4abe61a293864b6d1f78e1a01cf9bc7465b040fc98ab349c2cc27d3c56e",
+      "32768": "662ef6ceecdb98768bdc55a14b08cfa1f183a18163d6c45e7469dc8e88900cd8"
+    },
+    "repeats": 3,
+    "steps": 25,
+    "seed": 42,
+    "points_complete": true,
+    "points_missing": [],
+    "points_outside_row": [],
+    "row_points": [
+      {
+        "key": "1024x1",
+        "measured": "1024x1",
+        "label": "seq 1k, batch 1"
+      },
+      {
+        "key": "1024xmax",
+        "measured": "1024x6",
+        "label": "seq 1k, largest batch that fits (6)"
+      },
+      {
+        "key": "2048x1",
+        "measured": "2048x1",
+        "label": "seq 2k, batch 1"
+      },
+      {
+        "key": "2048xmax",
+        "measured": "2048x2",
+        "label": "seq 2k, largest batch that fits (2)"
+      },
+      {
+        "key": "4096x1",
+        "measured": "4096x1",
+        "label": "seq 4k, batch 1"
+      },
+      {
+        "key": "4096xmax",
+        "measured": "4096x1",
+        "label": "seq 4k, largest batch that fits (1)"
+      },
+      {
+        "key": "8192x1",
+        "measured": "8192x1",
+        "label": "seq 8k, batch 1"
+      },
+      {
+        "key": "8192xmax",
+        "measured": "8192x1",
+        "label": "seq 8k, largest batch that fits (1)"
+      },
+      {
+        "key": "16384x1",
+        "measured": "16384x1",
+        "label": "seq 16k, batch 1"
+      },
+      {
+        "key": "16384xmax",
+        "measured": "16384x1",
+        "label": "seq 16k, largest batch that fits (1)"
+      },
+      {
+        "key": "32768x1",
+        "measured": "32768x1",
+        "label": "seq 32k, batch 1"
+      },
+      {
+        "key": "32768xmax",
+        "measured": "32768x1",
+        "label": "seq 32k, largest batch that fits (1)"
+      }
+    ],
+    "max_batch": [
+      {
+        "seq": 1024,
+        "found": 6,
+        "max_batch_tokens": null,
+        "probes": [
+          {
+            "batch": 1,
+            "outcome": "fits",
+            "dir": "/cache/h200_official_v5/max-batch/1024x1"
+          },
+          {
+            "batch": 2,
+            "outcome": "fits",
+            "dir": "/cache/h200_official_v5/max-batch/1024x2"
+          },
+          {
+            "batch": 4,
+            "outcome": "fits",
+            "dir": "/cache/h200_official_v5/max-batch/1024x4"
+          },
+          {
+            "batch": 8,
+            "outcome": "does not fit",
+            "dir": "/cache/h200_official_v5/max-batch/1024x8"
+          },
+          {
+            "batch": 6,
+            "outcome": "fits",
+            "dir": "/cache/h200_official_v5/max-batch/1024x6"
+          },
+          {
+            "batch": 7,
+            "outcome": "does not fit",
+            "dir": "/cache/h200_official_v5/max-batch/1024x7"
+          }
+        ]
+      },
+      {
+        "seq": 2048,
+        "found": 2,
+        "max_batch_tokens": null,
+        "probes": [
+          {
+            "batch": 1,
+            "outcome": "fits",
+            "dir": "/cache/h200_official_v5/max-batch/2048x1"
+          },
+          {
+            "batch": 2,
+            "outcome": "fits",
+            "dir": "/cache/h200_official_v5/max-batch/2048x2"
+          },
+          {
+            "batch": 4,
+            "outcome": "does not fit",
+            "dir": "/cache/h200_official_v5/max-batch/2048x4"
+          },
+          {
+            "batch": 3,
+            "outcome": "does not fit",
+            "dir": "/cache/h200_official_v5/max-batch/2048x3"
+          }
+        ]
+      },
+      {
+        "seq": 4096,
+        "found": 1,
+        "max_batch_tokens": null,
+        "probes": [
+          {
+            "batch": 1,
+            "outcome": "fits",
+            "dir": "/cache/h200_official_v5/max-batch/4096x1"
+          },
+          {
+            "batch": 2,
+            "outcome": "does not fit",
+            "dir": "/cache/h200_official_v5/max-batch/4096x2"
+          }
+        ]
+      },
+      {
+        "seq": 8192,
+        "found": 0,
+        "max_batch_tokens": null,
+        "probes": [
+          {
+            "batch": 1,
+            "outcome": "does not fit",
+            "dir": "/cache/h200_official_v5/max-batch/8192x1"
+          }
+        ]
+      },
+      {
+        "seq": 16384,
+        "found": 0,
+        "max_batch_tokens": null,
+        "probes": [
+          {
+            "batch": 1,
+            "outcome": "does not fit",
+            "dir": "/cache/h200_official_v5/max-batch/16384x1"
+          }
+        ]
+      },
+      {
+        "seq": 32768,
+        "found": 0,
+        "max_batch_tokens": null,
+        "probes": [
+          {
+            "batch": 1,
+            "outcome": "does not fit",
+            "dir": "/cache/h200_official_v5/max-batch/32768x1"
+          }
+        ]
+      }
+    ],
+    "points": [
+      {
+        "point": "seq 1k, batch 1",
+        "key": "1024x1",
+        "fit_problems": [],
+        "base_fits": true,
+        "base_peak_allocated_gib": 101.74544620513916,
+        "head_fits": true,
+        "head_peak_allocated_gib": 100.37680101394653,
+        "base_rate": 2963.538898793491,
+        "base_repeats": [
+          2979.1685871096456,
+          2963.538898793491,
+          2938.307959679856
+        ],
+        "base_time_to_first_step_s": 61.35593390464783,
+        "base_time_to_window_s": 62.920878648757935,
+        "base_step1_grad_norm": 855.137451171875,
+        "base_step1_grad_norm_range": [
+          850.1223754882812,
+          858.6461791992188
+        ],
+        "base_launches": [
+          {
+            "tokens_per_second_per_gpu": 2979.1685871096456,
+            "peak_mem_allocated_gib": 101.74544620513916,
+            "peak_mem_reserved_gib": 108.798828125,
+            "time_to_first_step_s": 78.13480544090271,
+            "time_to_window_s": 79.67721104621887,
+            "step1_loss": 7.201874256134033,
+            "loss_mean": 1.134239894648393,
+            "step1_grad_norm": 855.137451171875,
+            "grad_norm_median": 11.015918254852295,
+            "dir": "/cache/h200_official_v5/1024x1/base-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 2963.538898793491,
+            "peak_mem_allocated_gib": 101.74544620513916,
+            "peak_mem_reserved_gib": 108.798828125,
+            "time_to_first_step_s": 59.87412071228027,
+            "time_to_window_s": 61.422502517700195,
+            "step1_loss": 7.201874256134033,
+            "loss_mean": 1.1345103159546852,
+            "step1_grad_norm": 850.1223754882812,
+            "grad_norm_median": 10.244256019592285,
+            "dir": "/cache/h200_official_v5/1024x1/base-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 2938.307959679856,
+            "peak_mem_allocated_gib": 101.74544620513916,
+            "peak_mem_reserved_gib": 108.798828125,
+            "time_to_first_step_s": 61.35593390464783,
+            "time_to_window_s": 62.920878648757935,
+            "step1_loss": 7.201874256134033,
+            "loss_mean": 1.1346784109870593,
+            "step1_grad_norm": 858.6461791992188,
+            "grad_norm_median": 8.442123889923096,
+            "dir": "/cache/h200_official_v5/1024x1/base-3"
+          }
+        ],
+        "head_rate": 3284.6049882097263,
+        "head_repeats": [
+          3190.3199441861316,
+          3284.6049882097263,
+          3287.7968688353217
+        ],
+        "head_time_to_first_step_s": 61.381473779678345,
+        "head_time_to_window_s": 63.00887370109558,
+        "head_step1_grad_norm": 864.3319091796875,
+        "head_step1_grad_norm_range": [
+          854.2587890625,
+          875.4917602539062
+        ],
+        "head_launches": [
+          {
+            "tokens_per_second_per_gpu": 3190.3199441861316,
+            "peak_mem_allocated_gib": 100.37680101394653,
+            "peak_mem_reserved_gib": 107.896484375,
+            "time_to_first_step_s": 62.696879863739014,
+            "time_to_window_s": 64.21661615371704,
+            "step1_loss": 7.200209617614746,
+            "loss_mean": 1.131963553527991,
+            "step1_grad_norm": 864.3319091796875,
+            "grad_norm_median": 10.752167701721191,
+            "dir": "/cache/h200_official_v5/1024x1/head-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 3284.6049882097263,
+            "peak_mem_allocated_gib": 100.37680101394653,
+            "peak_mem_reserved_gib": 107.427734375,
+            "time_to_first_step_s": 61.381473779678345,
+            "time_to_window_s": 63.00887370109558,
+            "step1_loss": 7.200209617614746,
+            "loss_mean": 1.1269147197405498,
+            "step1_grad_norm": 875.4917602539062,
+            "grad_norm_median": 8.321558952331543,
+            "dir": "/cache/h200_official_v5/1024x1/head-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 3287.7968688353217,
+            "peak_mem_allocated_gib": 100.37680101394653,
+            "peak_mem_reserved_gib": 107.427734375,
+            "time_to_first_step_s": 60.687856674194336,
+            "time_to_window_s": 62.26802921295166,
+            "step1_loss": 7.200209617614746,
+            "loss_mean": 1.1522208154201508,
+            "step1_grad_norm": 854.2587890625,
+            "grad_norm_median": 10.845123767852783,
+            "dir": "/cache/h200_official_v5/1024x1/head-3"
+          }
+        ],
+        "noise_margin": 0.027575563422787906,
+        "within_noise": false,
+        "speedup": 1.1083387464719787,
+        "checks": {
+          "finite_loss": {
+            "pass": true,
+            "problems": []
+          },
+          "batch_digests": {
+            "pass": true,
+            "problems": []
+          },
+          "order": {
+            "pass": true,
+            "repeats": {}
+          },
+          "data": {
+            "pass": true,
+            "repeats": {}
+          },
+          "step1_loss": {
+            "head": [
+              7.200209617614746,
+              7.200209617614746,
+              7.200209617614746
+            ],
+            "band": [
+              7.129855513572693,
+              7.2738929986953735
+            ],
+            "outside": [],
+            "pass": true
+          },
+          "loss_band": {
+            "pass": true,
+            "outside": []
+          },
+          "loss_mean": {
+            "pass": true,
+            "base_mean": 1.1344762071967125,
+            "head_mean": 1.1370330295628972,
+            "allowed": 0.03518763975059716,
+            "outside": []
+          }
+        },
+        "printed": {
+          "update": {
+            "pass": true,
+            "problems": [],
+            "stepped_parameters": {
+              "base": 627,
+              "head": 627
+            }
+          }
+        }
+      },
+      {
+        "point": "seq 1k, batch 6",
+        "key": "1024x6",
+        "fit_problems": [],
+        "base_fits": true,
+        "base_peak_allocated_gib": 135.38258361816406,
+        "head_fits": true,
+        "head_peak_allocated_gib": 125.94713544845581,
+        "base_rate": 2821.332324953508,
+        "base_repeats": [
+          2834.1519881412296,
+          2538.6059962319073,
+          2821.332324953508
+        ],
+        "base_time_to_first_step_s": 60.09712338447571,
+        "base_time_to_window_s": 68.57364678382874,
+        "base_step1_grad_norm": 769.8817138671875,
+        "base_step1_grad_norm_range": [
+          769.6367797851562,
+          772.6784057617188
+        ],
+        "base_launches": [
+          {
+            "tokens_per_second_per_gpu": 2834.1519881412296,
+            "peak_mem_allocated_gib": 135.38258361816406,
+            "peak_mem_reserved_gib": 137.47265625,
+            "time_to_first_step_s": 61.28932857513428,
+            "time_to_window_s": 69.31126236915588,
+            "step1_loss": 6.832409858703613,
+            "loss_mean": 1.166947526236375,
+            "step1_grad_norm": 769.8817138671875,
+            "grad_norm_median": 5.656013488769531,
+            "dir": "/cache/h200_official_v5/1024x6/base-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 2538.6059962319073,
+            "peak_mem_allocated_gib": 135.35762214660645,
+            "peak_mem_reserved_gib": 137.47265625,
+            "time_to_first_step_s": 59.438456535339355,
+            "time_to_window_s": 67.43754959106445,
+            "step1_loss": 6.832409858703613,
+            "loss_mean": 1.164687047402064,
+            "step1_grad_norm": 772.6784057617188,
+            "grad_norm_median": 5.344285488128662,
+            "dir": "/cache/h200_official_v5/1024x6/base-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 2821.332324953508,
+            "peak_mem_allocated_gib": 135.3635973930359,
+            "peak_mem_reserved_gib": 137.47265625,
+            "time_to_first_step_s": 60.09712338447571,
+            "time_to_window_s": 68.57364678382874,
+            "step1_loss": 6.832409858703613,
+            "loss_mean": 1.1625776862104733,
+            "step1_grad_norm": 769.6367797851562,
+            "grad_norm_median": 5.822912693023682,
+            "dir": "/cache/h200_official_v5/1024x6/base-3"
+          }
+        ],
+        "head_rate": 8714.935173045536,
+        "head_repeats": [
+          8640.8760146424,
+          8729.142328528622,
+          8714.935173045536
+        ],
+        "head_time_to_first_step_s": 63.52008652687073,
+        "head_time_to_window_s": 68.84581279754639,
+        "head_step1_grad_norm": 770.9940185546875,
+        "head_step1_grad_norm_range": [
+          764.7303466796875,
+          773.24560546875
+        ],
+        "head_launches": [
+          {
+            "tokens_per_second_per_gpu": 8640.8760146424,
+            "peak_mem_allocated_gib": 125.94713544845581,
+            "peak_mem_reserved_gib": 132.52734375,
+            "time_to_first_step_s": 65.74219298362732,
+            "time_to_window_s": 70.23771286010742,
+            "step1_loss": 6.831850051879883,
+            "loss_mean": 1.1699221655726433,
+            "step1_grad_norm": 773.24560546875,
+            "grad_norm_median": 4.95621132850647,
+            "dir": "/cache/h200_official_v5/1024x6/head-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 8729.142328528622,
+            "peak_mem_allocated_gib": 125.92282629013062,
+            "peak_mem_reserved_gib": 132.5078125,
+            "time_to_first_step_s": 63.52008652687073,
+            "time_to_window_s": 68.84581279754639,
+            "step1_loss": 6.831850051879883,
+            "loss_mean": 1.1648865987857182,
+            "step1_grad_norm": 770.9940185546875,
+            "grad_norm_median": 6.3120505809783936,
+            "dir": "/cache/h200_official_v5/1024x6/head-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 8714.935173045536,
+            "peak_mem_allocated_gib": 125.93686866760254,
+            "peak_mem_reserved_gib": 132.490234375,
+            "time_to_first_step_s": 58.31836152076721,
+            "time_to_window_s": 61.76334285736084,
+            "step1_loss": 6.831850051879883,
+            "loss_mean": 1.166695974767208,
+            "step1_grad_norm": 764.7303466796875,
+            "grad_norm_median": 6.476125001907349,
+            "dir": "/cache/h200_official_v5/1024x6/head-3"
+          }
+        ],
+        "noise_margin": 0.026083583411460505,
+        "within_noise": false,
+        "speedup": 3.0889431549646136,
+        "checks": {
+          "finite_loss": {
+            "pass": true,
+            "problems": []
+          },
+          "batch_digests": {
+            "pass": true,
+            "problems": []
+          },
+          "order": {
+            "pass": true,
+            "repeats": {}
+          },
+          "data": {
+            "pass": true,
+            "repeats": {}
+          },
+          "step1_loss": {
+            "head": [
+              6.831850051879883,
+              6.831850051879883,
+              6.831850051879883
+            ],
+            "band": [
+              6.764085760116577,
+              6.900733957290649
+            ],
+            "outside": [],
+            "pass": true
+          },
+          "loss_band": {
+            "pass": true,
+            "outside": []
+          },
+          "loss_mean": {
+            "pass": true,
+            "base_mean": 1.1647374199496374,
+            "head_mean": 1.1671682463751898,
+            "allowed": 0.008823673682233668,
+            "outside": []
+          }
+        },
+        "printed": {
+          "update": {
+            "pass": true,
+            "problems": [],
+            "stepped_parameters": {
+              "base": 627,
+              "head": 627
+            }
+          }
+        }
+      },
+      {
+        "point": "seq 2k, batch 1",
+        "key": "2048x1",
+        "fit_problems": [],
+        "base_fits": true,
+        "base_peak_allocated_gib": 101.7504997253418,
+        "head_fits": true,
+        "head_peak_allocated_gib": 100.39016342163086,
+        "base_rate": 5376.530873920419,
+        "base_repeats": [
+          5208.917682688967,
+          5461.554366807874,
+          5376.530873920419
+        ],
+        "base_time_to_first_step_s": 58.03122019767761,
+        "base_time_to_window_s": 59.716127157211304,
+        "base_step1_grad_norm": 355.7509460449219,
+        "base_step1_grad_norm_range": [
+          355.7509460449219,
+          355.7509460449219
+        ],
+        "base_launches": [
+          {
+            "tokens_per_second_per_gpu": 5208.917682688967,
+            "peak_mem_allocated_gib": 101.7504997253418,
+            "peak_mem_reserved_gib": 110.08203125,
+            "time_to_first_step_s": 60.84405303001404,
+            "time_to_window_s": 63.111958265304565,
+            "step1_loss": 7.479381561279297,
+            "loss_mean": 1.1224042723576229,
+            "step1_grad_norm": 355.7509460449219,
+            "grad_norm_median": 9.007917404174805,
+            "dir": "/cache/h200_official_v5/2048x1/base-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 5461.554366807874,
+            "peak_mem_allocated_gib": 101.7504997253418,
+            "peak_mem_reserved_gib": 110.04296875,
+            "time_to_first_step_s": 58.03122019767761,
+            "time_to_window_s": 59.716127157211304,
+            "step1_loss": 7.479381561279297,
+            "loss_mean": 1.1232205430666606,
+            "step1_grad_norm": 355.7509460449219,
+            "grad_norm_median": 6.9636194705963135,
+            "dir": "/cache/h200_official_v5/2048x1/base-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 5376.530873920419,
+            "peak_mem_allocated_gib": 101.75049924850464,
+            "peak_mem_reserved_gib": 110.00390625,
+            "time_to_first_step_s": 56.614832639694214,
+            "time_to_window_s": 58.26869463920593,
+            "step1_loss": 7.479381561279297,
+            "loss_mean": 1.116422136624654,
+            "step1_grad_norm": 355.7509460449219,
+            "grad_norm_median": 6.186397314071655,
+            "dir": "/cache/h200_official_v5/2048x1/base-3"
+          }
+        ],
+        "head_rate": 5728.12838622057,
+        "head_repeats": [
+          5728.12838622057,
+          5941.627912947488,
+          5705.38971908603
+        ],
+        "head_time_to_first_step_s": 58.25433826446533,
+        "head_time_to_window_s": 59.84894919395447,
+        "head_step1_grad_norm": 360.797119140625,
+        "head_step1_grad_norm_range": [
+          360.797119140625,
+          360.797119140625
+        ],
+        "head_launches": [
+          {
+            "tokens_per_second_per_gpu": 5728.12838622057,
+            "peak_mem_allocated_gib": 100.3901629447937,
+            "peak_mem_reserved_gib": 109.02734375,
+            "time_to_first_step_s": 58.25433826446533,
+            "time_to_window_s": 59.84894919395447,
+            "step1_loss": 7.479757308959961,
+            "loss_mean": 1.125128095348676,
+            "step1_grad_norm": 360.797119140625,
+            "grad_norm_median": 7.252850532531738,
+            "dir": "/cache/h200_official_v5/2048x1/head-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 5941.627912947488,
+            "peak_mem_allocated_gib": 100.3901629447937,
+            "peak_mem_reserved_gib": 108.8125,
+            "time_to_first_step_s": 58.07091927528381,
+            "time_to_window_s": 59.62879657745361,
+            "step1_loss": 7.479757308959961,
+            "loss_mean": 1.12738240758578,
+            "step1_grad_norm": 360.797119140625,
+            "grad_norm_median": 10.892577171325684,
+            "dir": "/cache/h200_official_v5/2048x1/head-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 5705.38971908603,
+            "peak_mem_allocated_gib": 100.39016342163086,
+            "peak_mem_reserved_gib": 109.06640625,
+            "time_to_first_step_s": 58.68879818916321,
+            "time_to_window_s": 60.320016860961914,
+            "step1_loss": 7.479757308959961,
+            "loss_mean": 1.1230787957708042,
+            "step1_grad_norm": 360.797119140625,
+            "grad_norm_median": 8.050847291946411,
+            "dir": "/cache/h200_official_v5/2048x1/head-3"
+          }
+        ],
+        "noise_margin": 0.09397758147148577,
+        "within_noise": true,
+        "speedup": 1.0,
+        "checks": {
+          "finite_loss": {
+            "pass": true,
+            "problems": []
+          },
+          "batch_digests": {
+            "pass": true,
+            "problems": []
+          },
+          "order": {
+            "pass": true,
+            "repeats": {}
+          },
+          "data": {
+            "pass": true,
+            "repeats": {}
+          },
+          "step1_loss": {
+            "head": [
+              7.479757308959961,
+              7.479757308959961,
+              7.479757308959961
+            ],
+            "band": [
+              7.404587745666504,
+              7.55417537689209
+            ],
+            "outside": [],
+            "pass": true
+          },
+          "loss_band": {
+            "pass": true,
+            "outside": []
+          },
+          "loss_mean": {
+            "pass": true,
+            "base_mean": 1.1206823173496459,
+            "head_mean": 1.1251964329017534,
+            "allowed": 0.011272068442801772,
+            "outside": []
+          }
+        },
+        "printed": {
+          "update": {
+            "pass": true,
+            "problems": [],
+            "stepped_parameters": {
+              "base": 627,
+              "head": 627
+            }
+          }
+        }
+      },
+      {
+        "point": "seq 2k, batch 2",
+        "key": "2048x2",
+        "fit_problems": [],
+        "base_fits": true,
+        "base_peak_allocated_gib": 117.92054605484009,
+        "head_fits": true,
+        "head_peak_allocated_gib": 112.45168972015381,
+        "base_rate": 7458.095202443545,
+        "base_repeats": [
+          7322.569274014494,
+          7458.095202443545,
+          7572.253314113203
+        ],
+        "base_time_to_first_step_s": 59.65081548690796,
+        "base_time_to_window_s": 62.199321269989014,
+        "base_step1_grad_norm": 316.79132080078125,
+        "base_step1_grad_norm_range": [
+          316.79132080078125,
+          316.79132080078125
+        ],
+        "base_launches": [
+          {
+            "tokens_per_second_per_gpu": 7322.569274014494,
+            "peak_mem_allocated_gib": 117.91054105758667,
+            "peak_mem_reserved_gib": 122.96875,
+            "time_to_first_step_s": 59.11990690231323,
+            "time_to_window_s": 61.80832839012146,
+            "step1_loss": 6.762176513671875,
+            "loss_mean": 1.1511436601479847,
+            "step1_grad_norm": 316.79132080078125,
+            "grad_norm_median": 6.378204584121704,
+            "dir": "/cache/h200_official_v5/2048x2/base-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 7458.095202443545,
+            "peak_mem_allocated_gib": 117.92054605484009,
+            "peak_mem_reserved_gib": 122.96875,
+            "time_to_first_step_s": 63.3261239528656,
+            "time_to_window_s": 65.97998046875,
+            "step1_loss": 6.762176513671875,
+            "loss_mean": 1.1379240105549495,
+            "step1_grad_norm": 316.79132080078125,
+            "grad_norm_median": 8.0247962474823,
+            "dir": "/cache/h200_official_v5/2048x2/base-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 7572.253314113203,
+            "peak_mem_allocated_gib": 117.91757392883301,
+            "peak_mem_reserved_gib": 122.94921875,
+            "time_to_first_step_s": 59.65081548690796,
+            "time_to_window_s": 62.199321269989014,
+            "step1_loss": 6.762176513671875,
+            "loss_mean": 1.1453734586636226,
+            "step1_grad_norm": 316.79132080078125,
+            "grad_norm_median": 8.664782524108887,
+            "dir": "/cache/h200_official_v5/2048x2/base-3"
+          }
+        ],
+        "head_rate": 8372.692484801455,
+        "head_repeats": [
+          8542.49641541813,
+          8372.692484801455,
+          8154.62972941183
+        ],
+        "head_time_to_first_step_s": 62.34702682495117,
+        "head_time_to_window_s": 64.7821056842804,
+        "head_step1_grad_norm": 321.99749755859375,
+        "head_step1_grad_norm_range": [
+          321.99749755859375,
+          321.99749755859375
+        ],
+        "head_launches": [
+          {
+            "tokens_per_second_per_gpu": 8542.49641541813,
+            "peak_mem_allocated_gib": 112.45056104660034,
+            "peak_mem_reserved_gib": 118.90625,
+            "time_to_first_step_s": 63.97168493270874,
+            "time_to_window_s": 66.21684455871582,
+            "step1_loss": 6.761667251586914,
+            "loss_mean": 1.1675829216837883,
+            "step1_grad_norm": 321.99749755859375,
+            "grad_norm_median": 8.928838729858398,
+            "dir": "/cache/h200_official_v5/2048x2/head-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 8372.692484801455,
+            "peak_mem_allocated_gib": 112.44710206985474,
+            "peak_mem_reserved_gib": 118.92578125,
+            "time_to_first_step_s": 62.34702682495117,
+            "time_to_window_s": 64.7821056842804,
+            "step1_loss": 6.761667251586914,
+            "loss_mean": 1.1492428084214528,
+            "step1_grad_norm": 321.99749755859375,
+            "grad_norm_median": 6.910752534866333,
+            "dir": "/cache/h200_official_v5/2048x2/head-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 8154.62972941183,
+            "peak_mem_allocated_gib": 112.45168972015381,
+            "peak_mem_reserved_gib": 118.92578125,
+            "time_to_first_step_s": 61.00133800506592,
+            "time_to_window_s": 63.392088174819946,
+            "step1_loss": 6.761667251586914,
+            "loss_mean": 1.149726964533329,
+            "step1_grad_norm": 321.99749755859375,
+            "grad_norm_median": 11.249972820281982,
+            "dir": "/cache/h200_official_v5/2048x2/head-3"
+          }
+        ],
+        "noise_margin": 0.07690467680534,
+        "within_noise": false,
+        "speedup": 1.1226314839824323,
+        "checks": {
+          "finite_loss": {
+            "pass": true,
+            "problems": []
+          },
+          "batch_digests": {
+            "pass": true,
+            "problems": []
+          },
+          "order": {
+            "pass": true,
+            "repeats": {}
+          },
+          "data": {
+            "pass": true,
+            "repeats": {}
+          },
+          "step1_loss": {
+            "head": [
+              6.761667251586914,
+              6.761667251586914,
+              6.761667251586914
+            ],
+            "band": [
+              6.694554748535157,
+              6.829798278808593
+            ],
+            "outside": [],
+            "pass": true
+          },
+          "loss_band": {
+            "pass": true,
+            "outside": []
+          },
+          "loss_mean": {
+            "pass": true,
+            "base_mean": 1.1448137097888524,
+            "head_mean": 1.1555175648795233,
+            "allowed": 0.032510803460086245,
+            "outside": []
+          }
+        },
+        "printed": {
+          "update": {
+            "pass": true,
+            "problems": [],
+            "stepped_parameters": {
+              "base": 627,
+              "head": 627
+            }
+          }
+        }
+      },
+      {
+        "point": "seq 4k, batch 1",
+        "key": "4096x1",
+        "fit_problems": [],
+        "base_fits": true,
+        "base_peak_allocated_gib": 121.77026653289795,
+        "head_fits": true,
+        "head_peak_allocated_gib": 117.42590284347534,
+        "base_rate": 7422.365175940527,
+        "base_repeats": [
+          7423.946868436285,
+          7422.365175940527,
+          7396.612296815792
+        ],
+        "base_time_to_first_step_s": 60.15837907791138,
+        "base_time_to_window_s": 62.887701749801636,
+        "base_step1_grad_norm": 2888.460205078125,
+        "base_step1_grad_norm_range": [
+          2888.460205078125,
+          2888.460205078125
+        ],
+        "base_launches": [
+          {
+            "tokens_per_second_per_gpu": 7423.946868436285,
+            "peak_mem_allocated_gib": 121.76901817321777,
+            "peak_mem_reserved_gib": 127.244140625,
+            "time_to_first_step_s": 59.97447681427002,
+            "time_to_window_s": 62.62730121612549,
+            "step1_loss": 6.825097560882568,
+            "loss_mean": 1.1359116037686665,
+            "step1_grad_norm": 2888.460205078125,
+            "grad_norm_median": 7.879033088684082,
+            "dir": "/cache/h200_official_v5/4096x1/base-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 7422.365175940527,
+            "peak_mem_allocated_gib": 121.75953197479248,
+            "peak_mem_reserved_gib": 127.244140625,
+            "time_to_first_step_s": 62.45602774620056,
+            "time_to_window_s": 65.08413338661194,
+            "step1_loss": 6.825097560882568,
+            "loss_mean": 1.151172511279583,
+            "step1_grad_norm": 2888.460205078125,
+            "grad_norm_median": 14.00519609451294,
+            "dir": "/cache/h200_official_v5/4096x1/base-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 7396.612296815792,
+            "peak_mem_allocated_gib": 121.77026653289795,
+            "peak_mem_reserved_gib": 127.244140625,
+            "time_to_first_step_s": 60.15837907791138,
+            "time_to_window_s": 62.887701749801636,
+            "step1_loss": 6.825097560882568,
+            "loss_mean": 1.146125224729379,
+            "step1_grad_norm": 2888.460205078125,
+            "grad_norm_median": 9.157548427581787,
+            "dir": "/cache/h200_official_v5/4096x1/base-3"
+          }
+        ],
+        "head_rate": 7874.7733069700935,
+        "head_repeats": [
+          7922.3072273592,
+          7874.7733069700935,
+          7864.121659302022
+        ],
+        "head_time_to_first_step_s": 59.47785997390747,
+        "head_time_to_window_s": 62.01412582397461,
+        "head_step1_grad_norm": 2940.71630859375,
+        "head_step1_grad_norm_range": [
+          2940.71630859375,
+          2940.71630859375
+        ],
+        "head_launches": [
+          {
+            "tokens_per_second_per_gpu": 7922.3072273592,
+            "peak_mem_allocated_gib": 117.40213060379028,
+            "peak_mem_reserved_gib": 124.939453125,
+            "time_to_first_step_s": 59.47785997390747,
+            "time_to_window_s": 62.01412582397461,
+            "step1_loss": 6.824723720550537,
+            "loss_mean": 1.1502443974216778,
+            "step1_grad_norm": 2940.71630859375,
+            "grad_norm_median": 8.533981800079346,
+            "dir": "/cache/h200_official_v5/4096x1/head-1"
+          },
+          {
+            "tokens_per_second_per_gpu": 7874.7733069700935,
+            "peak_mem_allocated_gib": 117.3975281715393,
+            "peak_mem_reserved_gib": 124.958984375,
+            "time_to_first_step_s": 64.06613516807556,
+            "time_to_window_s": 67.49499034881592,
+            "step1_loss": 6.824723720550537,
+            "loss_mean": 1.1539040431380272,
+            "step1_grad_norm": 2940.71630859375,
+            "grad_norm_median": 22.404855728149414,
+            "dir": "/cache/h200_official_v5/4096x1/head-2"
+          },
+          {
+            "tokens_per_second_per_gpu": 7864.121659302022,
+            "peak_mem_allocated_gib": 117.42590284347534,
+            "peak_mem_reserved_gib": 124.939453125,
+            "time_to_first_step_s": 59.02917242050171,
+            "time_to_window_s": 61.64303660392761,
+            "step1_loss": 6.824723720550537,
+            "loss_mean": 1.1403519188364346,
+            "step1_grad_norm": 2940.71630859375,
+            "grad_norm_median": 6.130048751831055,
+            "dir": "/cache/h200_official_v5/4096x1/head-3"
+          }
+        ],
+        "noise_margin": 0.01,
+        "within_noise": false,
+        "speedup": 1.0609520173564135,
+        "checks": {
+          "finite_loss": {
+            "pass": true,
+            "problems": []
+          },
+          "batch_digests": {
+            "pass": true,
+            "problems": []
+          },
+          "order": {
+            "pass": true,
+            "repeats": {}
+          },
+          "data": {
+            "pass": true,
+            "repeats": {}
+          },
+          "step1_loss": {
+            "head": [
+              6.824723720550537,
+              6.824723720550537,
+              6.824723720550537
+            ],
+            "band": [
+              6.756846585273743,
+              6.893348536491394
+            ],
+            "outside": [],
+            "pass": true
+          },
+          "loss_band": {
+            "pass": true,
+            "outside": []
+          },
+          "loss_mean": {
+            "pass": true,
+            "base_mean": 1.1444031132592094,
+            "head_mean": 1.14816678646538,
+            "allowed": 0.027501534477038746,
+            "outside": []
+          }
+        },
+        "printed": {
+          "update": {
+            "pass": true,
+            "problems": [],
+            "stepped_parameters": {
+              "base": 627,
+              "head": 627
+            }
+          }
+        }
+      },
+      {
+        "point": "seq 8k, batch 1",
+        "key": "8192x1",
+        "fit_problems": [],
+        "base_fits": false,
+        "base_peak_allocated_gib": null,
+        "head_fits": false,
+        "head_peak_allocated_gib": null
+      },
+      {
+        "point": "seq 16k, batch 1",
+        "key": "16384x1",
+        "fit_problems": [],
+        "base_fits": false,
+        "base_peak_allocated_gib": null,
+        "head_fits": false,
+        "head_peak_allocated_gib": null
+      },
+      {
+        "point": "seq 32k, batch 1",
+        "key": "32768x1",
+        "fit_problems": [],
+        "base_fits": false,
+        "base_peak_allocated_gib": null,
+        "head_fits": false,
+        "head_peak_allocated_gib": null
+      }
+    ],
+    "verdict": {
+      "gain": 1.3245948999906316,
+      "points_measured": 5,
+      "points_outside_noise": 4,
+      "points_fit_on_head_only": [],
+      "failed": [],
+      "pass": true
+    },
+    "wall_seconds": 4061.2,
+    "launch_seconds": 5334.7,
+    "launches": 65
+  }
 }

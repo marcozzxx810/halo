@@ -1,30 +1,39 @@
 {
-  "schema": "opt_gemma_gpu_source_receipt_v4",
+  "schema": "opt_gemma_gpu_source_receipt_v5",
   "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
-  "previous_private_head": "883e81eb7e6bb609b8e36b608cef150cc148b116",
-  "measured_code_commit": "2a4d82189fad26429b7e747cd33e208c470f5d0a",
+  "previous_private_head": "160ff229d572eae677ecf5547b9bdb1557c8d667",
+  "measured_code_commit": "e7df53350a12ba004637204e458dad3fa6d939e2",
   "measured_commit_preserved_verbatim": true,
-  "packaging_scope": "Commit 6 changes competition/ only; measured code is unchanged.",
+  "packaging_scope": "Commit 8 changes competition/ only; measured code is unchanged.",
+  "modal_app_id": "ap-10meCnAIRjZXiofQPaThZ3",
+  "modal_app_id_source": "Supplied task provenance; no new Modal query or GPU job during packaging.",
+  "partner_tracks": [
+    "modal"
+  ],
   "inputs": {
-    "gpu_opt_v4/opt_gemma_gpu_v4.bundle": {
-      "sha256": "800f15c8ef7e1e2b8cc3505305d33ed08b819ff328268f8ee9f02d2898e96209",
-      "bytes": 75870308
+    "gpu_opt_v5/v5_delta.bundle": {
+      "sha256": "a0fa0f520ff543395d1737d309bf9096d4f68699f0c303ee50d2660a01a23403",
+      "bytes": 124960
     },
-    "gpu_opt_v4/V4_IMPL_REPORT.md": {
-      "sha256": "e95e18f88ef356f906a88deee8234adeb7405a706992be98bd318989317b5cba",
-      "bytes": 16962
+    "gpu_opt_v5/official_v5_results/report.txt": {
+      "sha256": "2563aad7776110b47b9a455a7917057f1ee715da6bc55cd2bb227ca4bdad57fe",
+      "bytes": 5863
     },
-    "gpu_opt_v4/official_v4_results/report.txt": {
-      "sha256": "d6bb7fc3fd39e75550bbad65dd618a833faf5ba34eb4f8c0a3390b8b23a3e0ef",
-      "bytes": 5895
+    "gpu_opt_v5/official_v5_results/result.json": {
+      "sha256": "c4730ad8f4f016500621b607fa979922622685bfaf2539e16b0244dd664e82b0",
+      "bytes": 46374
     },
-    "gpu_opt_v4/official_v4_results/result.json": {
-      "sha256": "58c7dc04f831f65c9c478cd8c04ae5752aa5ec63a007ba6451a2ccb74e2b24b9",
-      "bytes": 46357
+    "gpu_opt_v5/official_v5_results/official_v5_summary.json": {
+      "sha256": "2b798d047c9cac5b15152dd7c56849ccf9131ba7098c7a7230cf9f5c285c2ac4",
+      "bytes": 72463
     },
-    "gpu_opt_v4/official_v4_results/official_v4_summary.json": {
-      "sha256": "ac6661ec00559809037d677304b667697be731fe28eca65df3db376d27189535",
-      "bytes": 61408
+    "gpu_opt_v5/official_v5_results/stage1_v5_receipts/stage1_summary.json": {
+      "sha256": "2614518d2dad3883dc918df51093091d1e049d61c3f74efdd43e9a9b521d7fc3",
+      "bytes": 11511
+    },
+    "modal_award_package_v1/partner_tracks_patch.yaml": {
+      "sha256": "f2adf18da3b2b686dddc6901d727b082b468eab5b6a110f83204666d0b55e475",
+      "bytes": 437
     },
     "private_branch_push_v4_l20y/validate_submission_v2.py": {
       "sha256": "8f4178f9ed1d11f192b65382b63f914be6f8cb8513abfea9f28d3bf151a11174",
@@ -35,7 +44,52 @@
       "bytes": 12198
     }
   },
-  "receipt_copy_policy": "report.txt and result.json copied byte-for-byte; validation JSON condenses the official summary and labels arithmetic derived from result.json.",
-  "historical_receipts_commit": "883e81eb7e6bb609b8e36b608cef150cc148b116",
+  "verbatim_copies": {
+    "official_h200_report.txt": {
+      "source": "gpu_opt_v5/official_v5_results/report.txt",
+      "sha256": "2563aad7776110b47b9a455a7917057f1ee715da6bc55cd2bb227ca4bdad57fe",
+      "bytes": 5863
+    },
+    "official_h200_result.json": {
+      "source": "gpu_opt_v5/official_v5_results/result.json",
+      "sha256": "c4730ad8f4f016500621b607fa979922622685bfaf2539e16b0244dd664e82b0",
+      "bytes": 46374
+    },
+    "official_h200_validation.json": {
+      "source": "gpu_opt_v5/official_v5_results/official_v5_summary.json",
+      "sha256": "2b798d047c9cac5b15152dd7c56849ccf9131ba7098c7a7230cf9f5c285c2ac4",
+      "bytes": 72463
+    },
+    "stage1_summary.json": {
+      "source": "gpu_opt_v5/official_v5_results/stage1_v5_receipts/stage1_summary.json",
+      "sha256": "2614518d2dad3883dc918df51093091d1e049d61c3f74efdd43e9a9b521d7fc3",
+      "bytes": 11511
+    }
+  },
+  "receipt_copy_policy": "All four supplied receipts copied byte-for-byte; official_h200_validation.json is the complete official summary, and stage1_summary.json is preserved separately. Derived arithmetic lives only in this source receipt.",
+  "manifest_result_block_sha256": "4443373ad743d063f9bd14c3e6a4ca090d8752377fe57ba020bc4446a672db01",
+  "derived": {
+    "raw_five_point_geomean": 1.341483077284641,
+    "formula": "exp(mean(log(head_rate / base_rate))) over five unique points both sides fit",
+    "points_faster_than_base": 5,
+    "throughput_regressions": 0,
+    "all_seven_checks_pass_each_fitting_point": true,
+    "optimizer_update_record_pass_each_fitting_point": true
+  },
+  "stage1": {
+    "cpu_tests_passed": 201,
+    "cpu_subtests_passed": 1107,
+    "sm90_v5_bitwise_pass": true,
+    "stage1_failed": [],
+    "broader_flex_suite": {
+      "rc": 1,
+      "passed": 20,
+      "setup_errors": 2
+    }
+  },
+  "historical_receipts_commits": {
+    "v3": "883e81eb7e6bb609b8e36b608cef150cc148b116",
+    "v4": "160ff229d572eae677ecf5547b9bdb1557c8d667"
+  },
   "formal_eligible": false
 }

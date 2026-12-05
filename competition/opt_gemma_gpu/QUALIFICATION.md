@@ -1,45 +1,60 @@
-# Gemma 4 V4 official H200 qualification
+# Gemma 4 V5 official H200 qualification
 
-The supplied official `compare.py` run measures `2a4d82189fad26429b7e747cd33e208c470f5d0a` against `db5cca3f2f529557a50dc9c76d116469dfbbdb32`
-on 2× NVIDIA H200 for `gemma4-26b-a4b-sft-ep2`. The report records `1.2517× (+25.17%)`
-judged gain and `4722.3` to `5910.7 tokens/s/GPU`. The raw five-point geomean is `1.2730×`,
-computed from the unrounded median rates in the result JSON.
+The supplied official compare.py run reports `1.3246× / +32.46%` judged gain on
+2× NVIDIA H200 for `gemma4-26b-a4b-sft-ep2`, from `4777.4` to `6328.1 tokens/s/GPU`.
+It measures `e7df53350a12ba004637204e458dad3fa6d939e2` against `db5cca3f2f529557a50dc9c76d116469dfbbdb32`.
+The raw five-point geomean is `1.3415×`, derived from unrounded median rates.
+All five fitting points are faster than base with zero throughput regressions;
+four exceed the noise margin and the 2k batch-1 point counts as `1.0`.
 
-All five fitting points have higher median throughput than base and none regresses.
-Three points exceed the comparator's noise margin; two are counted as `1.0`.
-All seven checks pass across three repeats with seed `42` and `25` steps.
+All seven comparator checks pass across three repeats, seed 42 and 25 steps:
+finite_loss, batch_digests, order, data, step1_loss, loss_band and loss_mean.
 The optimizer update record matches at `627/627` for each fitting point.
-Sequences 8k, 16k and 32k do not fit on either side. The manifest preserves the exact
-result block, including the separate 4k fixed-batch and largest-batch labels for the
-same measured point; the geomean uses five unique fitting points.
+Sequences 8k, 16k and 32k do not fit on either side. The manifest preserves the
+report's exact result block, including the two labels for the same 4k batch-1 point;
+the geomean uses five unique fitting points.
 
 The hardware receipt lists two H200 GPUs with `143771 MiB` each, driver `620.70.06`
-and SM90. The result lists torch `2.11.0+cu130` and transformers `5.24.1`.
-The full comparator takes `4327.4` seconds across `65` launches, rounded to
-`72.1` minutes in the manifest. It reports `kit_modified: false`,
-`head_changed_during_run: false`, a clean measured head and no missing points.
+and SM90; torch is `2.11.0+cu130` and transformers is `5.24.1`.
+The comparator took `4061.2` seconds across 65 launches, rounded to `67.7` minutes.
+It reports `kit_modified: false`, `head_changed_during_run: false`, no missing points,
+and passing gate, run and report return codes. The supplied Modal app identifier is
+`ap-10meCnAIRjZXiofQPaThZ3`.
 
-## Receipts
+## Receipts and parity
 
-- [Official report](official_h200_report.txt) is copied byte-for-byte from `report.txt`.
-- [Official result](official_h200_result.json) is copied byte-for-byte from `result.json`.
-- [Validation receipt](official_h200_validation.json) retains the official summary's
-  return codes, gate failures, device information and container check results. Its
-  derived section labels the raw geomean and throughput counts computed from the result.
-- [Source receipt](source_receipt.json) records SHA-256 hashes of the supplied report,
-  result, full summary, implementation report, bundle and validator.
+- [Official report](official_h200_report.txt) is a byte-for-byte copy of report.txt.
+- [Official result](official_h200_result.json) is a byte-for-byte copy of result.json.
+- [Official validation](official_h200_validation.json) is the full byte-for-byte
+  official_v5_summary.json, including all recorded container validation results.
+- [Stage 1 summary](stage1_summary.json) is copied byte-for-byte from stage1_summary.json.
+- [Source receipt](source_receipt.json) records input and artifact hashes, the immutable
+  measured SHA, the copy mapping and separately labeled derived arithmetic.
 
-The supplied V4 container summary records passing ruff check, ruff format and docs-link
-checks. It contains no separate GPU unit-test results. Packaging runs no GPU jobs.
-V3's development and official receipts remain available at `883e81eb7e6bb609b8e36b608cef150cc148b116` in Git history.
+Stage 1 reports 201 CPU tests and 1107 subtests passed. SM90 V5 bitwise parity,
+SM90 multi-tensor/staging parity, early/late softcap denominator parity and fused
+two-GPU AdamW checks pass. Five new batched FlexAttention tests pass.
+The separate broader FlexAttention suite returns rc=1 with 20 passes and two setup
+errors; both original summaries retain that result. The required stage1_failed list
+is empty. Passing comparator checks do not imply that this broader suite fully passed.
 
-## Scope
+## Method and progression
 
-The measured stack adds staged SM90 multi-tensor `AdamWBF16`, cached expert-gradient
-membership, early softcap CE denominator resolution and coalesced sliding-mask metadata
-to V3's batched Gemma 4 MoE, wide-head attention and softcap CE. No individual speedup is
-attributed to these changes because this receipt compares the combined stack with base.
-Larger FSDP units and explicit prefetch remain optional settings.
+V3's batched Gemma 4 MoE, wide-head attention and softcap CE stack reports `1.2544×`
+judged gain with one of five points outside noise. V4's staged SM90 AdamWBF16,
+cached gradient membership, early softcap denominator and mask metadata report
+`1.2517×` with three outside noise. V5 adds deferred expert gradient division,
+cached optimizer tables, the SM90 register policy and batched FlexAttention;
+its judged gain is `1.3246×` with four outside noise. Each compares the aggregate
+stack with competition base in a separate run, without an incremental ablation.
+V3 receipts remain at `883e81eb7e6bb609b8e36b608cef150cc148b116`; V4 receipts remain
+at `160ff229d572eae677ecf5547b9bdb1557c8d667` in Git history.
 
-This private draft keeps `final_review: false` and `writeup: ""`. A public writeup,
-public fork and owner authorization remain pending before formal submission.
+## Draft status
+
+Modal is named in partner_tracks for CPU preparation and H200 verification. Robotics
+PPU training did NOT run on Modal. Public writeup/demo URLs remain empty, as does the
+optional video URL. `final_review` remains false. The inherited run.command records
+the full sweep; a clean, anonymous single-point judge rerun within the 30-minute budget
+still needs verification. The 67.7-minute sweep is not that verification.
+Packaging launched no GPU jobs and made no public submission.

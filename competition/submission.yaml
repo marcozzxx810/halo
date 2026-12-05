@@ -1,71 +1,71 @@
 schema: 1
 track: "opt-gemma"
-partner_tracks: []
-title: "Gemma 4 EP2 on Hopper with staged multi-tensor AdamWBF16"
-description: "V4 builds on V3's batched Gemma 4 MoE, wide-head attention and softcap CE stack with SM90 multi-tensor AdamWBF16 using reusable pinned staging slabs, a cached expert gradient sweep, early softcap CE denominator resolution, and coalesced sliding-mask metadata. Official 2× NVIDIA H200 compare.py reports 1.2517× judged gain (+25.17%) and a 1.2730× raw five-point geomean; 3/5 fitting points are outside noise, all 5/5 are faster than base, and none regresses."
+partner_tracks: [modal]
+title: "Gemma 4 EP2 on Hopper with deferred gradient scaling and batched FlexAttention"
+description: "V5 extends V4's staged SM90 multi-tensor AdamWBF16 and V3's Gemma 4 attention/MoE/softcap CE stack with deferred expert gradient division, a cached launch table, an SM90 register policy and batched FlexAttention. Official 2× NVIDIA H200 compare.py reports 1.3246× judged gain (+32.46%) and a 1.3415× raw five-point geomean; 4/5 fitting points are outside noise, all 5/5 are faster than base, and none regresses."
 base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 run:
   command: "python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-sft-ep2 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32 --repeats 3"
   config: "scripts/benchmarks/reference/configs/gemma4-26b-a4b-sft-ep2.yaml"
   gpus: 2
   hardware: "H200"
-  minutes: 72.1
+  minutes: 67.7
 result:
   metric: tokens per second per GPU, geometric mean over the reference row's points
   unit: tokens/s/GPU
   repeats: 3
   seed: 42
-  baseline: 4722.3
-  value: 5910.7
+  baseline: 4777.4
+  value: 6328.1
   conditions: 'reference row gemma4-26b-a4b-sft-ep2 (scripts/benchmarks/reference/rows.yaml), 25 steps, one discarded warm-up
-    launch per side, 3 interleaved repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 1.2517 (+25.17%):
-    the geometric mean of the speedups of the 5 points both sides fit, a point within noise counted as 1.0 (seq 1k, batch
-    1; seq 2k, batch 1). Not measured: seq 8k, batch 1 does not fit on the base and head; seq 8k, largest batch that fits
-    (1) does not fit on the base and head; seq 16k, batch 1 does not fit on the base and head; seq 16k, largest batch that
-    fits (1) does not fit on the base and head; seq 32k, batch 1 does not fit on the base and head; seq 32k, largest batch
-    that fits (1) does not fit on the base and head. Checks passed on every repeat: finite_loss, batch_digests, order, data,
-    step1_loss, loss_band, loss_mean. Peak allocated GiB, base/head: seq 1k, batch 1 101.7/100.4; seq 1k, largest batch that
-    fits (6) 135.4/126.0; seq 2k, batch 1 101.8/100.4; seq 2k, largest batch that fits (2) 117.9/112.5; seq 4k, batch 1 121.8/117.4;
-    seq 4k, largest batch that fits (1) 121.8/117.4; seq 8k, batch 1 -/-; seq 8k, largest batch that fits (1) -/-; seq 16k,
-    batch 1 -/-; seq 16k, largest batch that fits (1) -/-; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-.
-    Median seconds from launch to the end of step 1, base/head: seq 1k, batch 1 56.1/62.1; seq 1k, largest batch that fits
-    (6) 58.9/56.1; seq 2k, batch 1 58.3/55.8; seq 2k, largest batch that fits (2) 57.4/56.7; seq 4k, batch 1 56.9/58.2; seq
-    4k, largest batch that fits (1) 56.9/58.2; seq 8k, batch 1 -/-; seq 8k, largest batch that fits (1) -/-; seq 16k, batch
-    1 -/-; seq 16k, largest batch that fits (1) -/-; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-. Median
-    seconds from launch to the start of the measured window, base/head: seq 1k, batch 1 57.7/64.0; seq 1k, largest batch that
-    fits (6) 67.4/59.4; seq 2k, batch 1 60.2/57.5; seq 2k, largest batch that fits (2) 60.1/59.3; seq 4k, batch 1 59.7/60.7;
-    seq 4k, largest batch that fits (1) 59.7/60.7; seq 8k, batch 1 -/-; seq 8k, largest batch that fits (1) -/-; seq 16k,
-    batch 1 -/-; seq 16k, largest batch that fits (1) -/-; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-.
-    Step-1 gradient norm, the base''s median and range and the head''s median, printed and not judged: seq 1k, batch 1 866.6
-    (851.2 to 867.3)/865.5; seq 1k, largest batch that fits (6) 765.9 (763.3 to 770.2)/770.2; seq 2k, batch 1 355.8 (355.8
-    to 355.8)/360.8; seq 2k, largest batch that fits (2) 316.8 (316.8 to 316.8)/322.0; seq 4k, batch 1 2,888.5 (2,888.5 to
-    2,888.5)/2,940.7; seq 4k, largest batch that fits (1) 2,888.5 (2,888.5 to 2,888.5)/2,940.7; seq 8k, batch 1 - (- to -)/-;
-    seq 8k, largest batch that fits (1) - (- to -)/-; seq 16k, batch 1 - (- to -)/-; seq 16k, largest batch that fits (1)
-    - (- to -)/-; seq 32k, batch 1 - (- to -)/-; seq 32k, largest batch that fits (1) - (- to -)/-. The update record, printed
-    and not judged: the fewest parameters an optimizer step ran over while they held a gradient, base/head, and whether every
-    repeat''s optimizer steps matched the first base repeat''s: seq 1k, batch 1 627/627, as the first base repeat; seq 1k,
-    largest batch that fits (6) 627/627, as the first base repeat; seq 2k, batch 1 627/627, as the first base repeat; seq
-    2k, largest batch that fits (2) 627/627, as the first base repeat; seq 4k, batch 1 627/627, as the first base repeat;
-    seq 4k, largest batch that fits (1) 627/627, as the first base repeat.'
+    launch per side, 3 interleaved repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 1.3246 (+32.46%):
+    the geometric mean of the speedups of the 5 points both sides fit, a point within noise counted as 1.0 (seq 2k, batch
+    1). Not measured: seq 8k, batch 1 does not fit on the base and head; seq 8k, largest batch that fits (1) does not fit
+    on the base and head; seq 16k, batch 1 does not fit on the base and head; seq 16k, largest batch that fits (1) does not
+    fit on the base and head; seq 32k, batch 1 does not fit on the base and head; seq 32k, largest batch that fits (1) does
+    not fit on the base and head. Checks passed on every repeat: finite_loss, batch_digests, order, data, step1_loss, loss_band,
+    loss_mean. Peak allocated GiB, base/head: seq 1k, batch 1 101.7/100.4; seq 1k, largest batch that fits (6) 135.4/125.9;
+    seq 2k, batch 1 101.8/100.4; seq 2k, largest batch that fits (2) 117.9/112.5; seq 4k, batch 1 121.8/117.4; seq 4k, largest
+    batch that fits (1) 121.8/117.4; seq 8k, batch 1 -/-; seq 8k, largest batch that fits (1) -/-; seq 16k, batch 1 -/-; seq
+    16k, largest batch that fits (1) -/-; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-. Median seconds from
+    launch to the end of step 1, base/head: seq 1k, batch 1 61.4/61.4; seq 1k, largest batch that fits (6) 60.1/63.5; seq
+    2k, batch 1 58.0/58.3; seq 2k, largest batch that fits (2) 59.7/62.3; seq 4k, batch 1 60.2/59.5; seq 4k, largest batch
+    that fits (1) 60.2/59.5; seq 8k, batch 1 -/-; seq 8k, largest batch that fits (1) -/-; seq 16k, batch 1 -/-; seq 16k,
+    largest batch that fits (1) -/-; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-. Median seconds from launch
+    to the start of the measured window, base/head: seq 1k, batch 1 62.9/63.0; seq 1k, largest batch that fits (6) 68.6/68.8;
+    seq 2k, batch 1 59.7/59.8; seq 2k, largest batch that fits (2) 62.2/64.8; seq 4k, batch 1 62.9/62.0; seq 4k, largest batch
+    that fits (1) 62.9/62.0; seq 8k, batch 1 -/-; seq 8k, largest batch that fits (1) -/-; seq 16k, batch 1 -/-; seq 16k,
+    largest batch that fits (1) -/-; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-. Step-1 gradient norm,
+    the base''s median and range and the head''s median, printed and not judged: seq 1k, batch 1 855.1 (850.1 to 858.6)/864.3;
+    seq 1k, largest batch that fits (6) 769.9 (769.6 to 772.7)/771.0; seq 2k, batch 1 355.8 (355.8 to 355.8)/360.8; seq 2k,
+    largest batch that fits (2) 316.8 (316.8 to 316.8)/322.0; seq 4k, batch 1 2,888.5 (2,888.5 to 2,888.5)/2,940.7; seq 4k,
+    largest batch that fits (1) 2,888.5 (2,888.5 to 2,888.5)/2,940.7; seq 8k, batch 1 - (- to -)/-; seq 8k, largest batch
+    that fits (1) - (- to -)/-; seq 16k, batch 1 - (- to -)/-; seq 16k, largest batch that fits (1) - (- to -)/-; seq 32k,
+    batch 1 - (- to -)/-; seq 32k, largest batch that fits (1) - (- to -)/-. The update record, printed and not judged: the
+    fewest parameters an optimizer step ran over while they held a gradient, base/head, and whether every repeat''s optimizer
+    steps matched the first base repeat''s: seq 1k, batch 1 627/627, as the first base repeat; seq 1k, largest batch that
+    fits (6) 627/627, as the first base repeat; seq 2k, batch 1 627/627, as the first base repeat; seq 2k, largest batch that
+    fits (2) 627/627, as the first base repeat; seq 4k, batch 1 627/627, as the first base repeat; seq 4k, largest batch that
+    fits (1) 627/627, as the first base repeat.'
   points:
   - label: seq 1k, batch 1
-    baseline: 2896.7
-    value: 2987.4
+    baseline: 2963.5
+    value: 3284.6
   - label: seq 1k, largest batch that fits (6)
-    baseline: 3029.2
-    value: 8460.9
+    baseline: 2821.3
+    value: 8714.9
   - label: seq 2k, batch 1
-    baseline: 4950.9
-    value: 5224.4
+    baseline: 5376.5
+    value: 5728.1
   - label: seq 2k, largest batch that fits (2)
-    baseline: 7466.2
-    value: 7831.2
+    baseline: 7458.1
+    value: 8372.7
   - label: seq 4k, batch 1
-    baseline: 7240.4
-    value: 7592.1
+    baseline: 7422.4
+    value: 7874.8
   - label: seq 4k, largest batch that fits (1)
-    baseline: 7240.4
-    value: 7592.1
+    baseline: 7422.4
+    value: 7874.8
 optimization:
   category: "sft-step-time"
   dataset: "HuggingFaceH4/ultrachat_200k"
@@ -83,7 +83,7 @@ finetune:
   eval_data: ""
   post: ""
 partner:
-  used: ""
+  used: "Modal: official Halo 1.3.0 CPU-16 preparation qualification and 2x NVIDIA H200 opt-gemma verification; pinned git bundles, Volume v2 asset/checkpoint persistence and staged parity gates. V3/V4/V5 terminal receipts; V5 app ap-10meCnAIRjZXiofQPaThZ3, 4061.2 comparator wall seconds. Robotics PPU training did NOT run on Modal."
   url: ""
   video: ""
 final_review: false
@@ -100,26 +100,32 @@ artifacts:
 - "competition/opt_gemma_gpu/official_h200_result.json"
 - "competition/opt_gemma_gpu/official_h200_validation.json"
 - "competition/opt_gemma_gpu/source_receipt.json"
+- "competition/opt_gemma_gpu/stage1_summary.json"
 agents:
 - name: "Antigravity"
   model: "gemini-4-neon"
 - name: "T3 Code / Codex"
   model: "gpt-6-astra"
-notes: "Private candidate branch opt-gemma-gpu; exact measured V4 code commit 2a4d82189fad26429b7e747cd33e208c470f5d0a is preserved as Commit 5. Commit 6 changes only competition/ receipts and descriptions. The supplied unmodified compare.py result has rc_run=0, rc_report=0, gate_failures=[], kit_modified=false and head_changed_during_run=false. The separate opt-gemma branch remains at 3e7c7367c6165dc10a8e5e3b66fa44e4c37952b9."
-limitations: "Draft pending owner authorization and a public Hugging Face Space writeup URL; final_review remains false and writeup remains empty. Gains describe this aggregate V4 versus competition-base run on 2× H200, not a controlled V4-versus-V3 ablation. Two of five fitting points are within noise and counted as 1.0; sequences 8k, 16k and 32k do not fit on either side. run.minutes 72.1 is rounded from the full compare.py wall_seconds 4327.4. The V4 summary records ruff check, ruff format and docs links, but no separate GPU unit-test receipts. No new GPU jobs ran during packaging. V3 receipts remain in prior Git history."
+notes: "Private candidate branch opt-gemma-gpu; exact measured V5 code commit e7df53350a12ba004637204e458dad3fa6d939e2 is preserved as Commit 7. Commit 8 changes competition/ only. Official compare.py reports rc_run=0, rc_report=0, gate_failures=[], kit_modified=false and head_changed_during_run=false. Modal app ap-10meCnAIRjZXiofQPaThZ3. The separate opt-gemma branch remains at 3e7c7367c6165dc10a8e5e3b66fa44e4c37952b9."
+limitations: "Private draft pending owner authorization, public writeup and partner demo URLs; final_review remains false. Gains compare the aggregate V5 stack with competition base, without a controlled V5-versus-V4 ablation. One fitting point is within noise and counted as 1.0; 8k, 16k and 32k do not fit on either side. run.minutes 67.7 is rounded from full comparator wall_seconds 4061.2; the inherited full-sweep run.command is provenance and still needs alignment with the single-point clean judge rerun command and 30-minute budget. Cold-cache anonymous acquisition and clean reproduction are unverified here. Stage 1 CPU and required parity gates pass; the broader FlexAttention suite separately records 20 passed and 2 setup errors (rc=1). No new GPU jobs ran during packaging. V3/V4 receipts remain in Git history."
 extra:
   model: "google/gemma-4-26B-A4B-it"
   reference_row: "gemma4-26b-a4b-sft-ep2"
   formal_eligible: "false"
-  measured_code_commit: "2a4d82189fad26429b7e747cd33e208c470f5d0a"
-  measured_code_parent: "883e81eb7e6bb609b8e36b608cef150cc148b116"
+  measured_code_commit: "e7df53350a12ba004637204e458dad3fa6d939e2"
+  measured_code_parent: "160ff229d572eae677ecf5547b9bdb1557c8d667"
   official_hardware: "2x NVIDIA H200 (143771 MiB each, SM90, driver 620.70.06)"
-  official_gain: "1.2517 (+25.17%, baseline 4722.3 -> value 5910.7 tokens/s/GPU)"
-  raw_five_point_geomean: "1.2730"
-  points_outside_noise: "3"
+  official_gain: "1.3246 (+32.46%, baseline 4777.4 -> value 6328.1 tokens/s/GPU)"
+  raw_five_point_geomean: "1.3415"
+  points_outside_noise: "4/5"
   points_faster_than_base: "5/5 fitting points"
   throughput_regressions: "0 fitting points"
-  official_highlight: "seq 1k batch 6: 3029.2 -> 8460.9 tokens/s/GPU (2.793x), peak allocated VRAM 135.4 -> 126.0 GiB"
-  official_checks: "finite_loss, batch_digests, order, data, step1_loss, loss_band, loss_mean (all PASS across 3 repeats; 627/627 optimizer steps matched)"
-  official_wall_seconds: "4327.4"
-  historical_receipts_commit: "883e81eb7e6bb609b8e36b608cef150cc148b116"
+  official_highlight: "seq 1k batch 6: 2821.3 -> 8714.9 tokens/s/GPU (3.089x), peak allocated VRAM 135.4 -> 125.9 GiB"
+  official_checks: "finite_loss, batch_digests, order, data, step1_loss, loss_band, loss_mean (all PASS across 3 repeats; 627/627 optimizer update records matched)"
+  official_wall_seconds: "4061.2"
+  official_modal_app: "ap-10meCnAIRjZXiofQPaThZ3"
+  stage1_cpu: "201/201 passed; 1107 subtests passed"
+  stage1_gpu: "SM90 V5 bitwise parity, SM90 staging parity, early/late softcap parity and fused two-GPU AdamW parity PASS; 5 batched FlexAttention tests PASS"
+  stage1_broader_suite: "gpu_sdpa_flex_sliding_full: rc=1, 20 passed and 2 setup errors; preserved in both summary receipts"
+  progression: "V3 1.2544x judged (1/5 outside noise); V4 1.2517x judged (3/5 outside noise); V5 1.3246x judged (4/5 outside noise). Separate runs against competition base, not incremental ablations."
+  historical_receipts_commit: "160ff229d572eae677ecf5547b9bdb1557c8d667"
