@@ -140,8 +140,13 @@ def row_block_masks(attention_mask: torch.Tensor) -> list[BlockMask] | None:
     masks = []
     if env_flag("HALO_FAST_SLIDING_MASK", True):
         first, last, contiguous = _key_interval_metadata(attention_mask[:, 0].to(torch.bool))
-        if contiguous.item():
-            masks = [interval_block_mask(lo, hi, kv_len) for lo, hi in zip(first, last, strict=True)]
+        rows_identical = (first == first[:1]).all() & (last == last[:1]).all() if len(first) > 1 else contiguous
+        is_contiguous, identical = torch.stack((contiguous, rows_identical)).tolist()
+        if is_contiguous:
+            if len(first) > 1 and identical and env_flag("HALO_BATCHED_FLEX_SLIDING", True):
+                masks = [interval_block_mask(first[0], last[0], kv_len)] * len(first)
+            else:
+                masks = [interval_block_mask(lo, hi, kv_len) for lo, hi in zip(first, last, strict=True)]
     else:
         for row in attention_mask.to(torch.bool):
             intervals = key_intervals(row[0])
@@ -223,22 +228,42 @@ def _block_sparse_attention(
         query.dtype in (torch.bfloat16, torch.float16) and query.shape[-1] == _TUNED_HEAD_DIM and is_blackwell_gpu()
     )
     kernel_options = _SM100_SLIDING_KERNEL_OPTIONS if tuned else None
-    rows = zip(_padded_rows(query), _padded_rows(key), _padded_rows(value), block_masks, strict=True)
+    batched = (
+        env_flag("HALO_BATCHED_FLEX_SLIDING", True)
+        and len(block_masks) > 1
+        and all(mask is block_masks[0] for mask in block_masks[1:])
+    )
     with torch.set_grad_enabled(records_grad), torch.autocast(query.device.type, enabled=False):
-        out = torch.cat(
-            [
-                _compiled_flex(
-                    q,
-                    k,
-                    v,
-                    block_mask=block_mask,
-                    scale=scaling,
-                    enable_gqa=query.shape[1] != key.shape[1],
-                    kernel_options=kernel_options,
-                )
-                for q, k, v, block_mask in rows
+        if batched:
+            inputs = [
+                torch.nn.functional.pad(t, (0, 0, 0, padding))
+                if (padding := _pad_to_tile(t.shape[-2]))
+                else t.contiguous()
+                for t in (query, key, value)
             ]
-        )
+            out = _compiled_flex(
+                *inputs,
+                block_mask=block_masks[0],
+                scale=scaling,
+                enable_gqa=query.shape[1] != key.shape[1],
+                kernel_options=kernel_options,
+            )
+        else:
+            rows = zip(_padded_rows(query), _padded_rows(key), _padded_rows(value), block_masks, strict=True)
+            out = torch.cat(
+                [
+                    _compiled_flex(
+                        q,
+                        k,
+                        v,
+                        block_mask=block_mask,
+                        scale=scaling,
+                        enable_gqa=query.shape[1] != key.shape[1],
+                        kernel_options=kernel_options,
+                    )
+                    for q, k, v, block_mask in rows
+                ]
+            )
     return out[:, :, :q_len].transpose(1, 2).contiguous()
 
 
@@ -661,15 +686,18 @@ def warm_flex_sliding_kernels(
         if call.window:
             mask &= positions[:, None] - positions[None] < call.window
         block_masks = row_block_masks(mask[None, None])
-        q_shape, k_shape = (1, call.heads, seq, call.head_dim), (1, call.kv_heads, seq, call.head_dim)
-        v_shape = (1, call.kv_heads, seq, call.v_head_dim)
-        for records_grad in (True, False):
-            q = torch.zeros(q_shape, device=device, dtype=dtype, requires_grad=records_grad)
-            k = torch.zeros(k_shape, device=device, dtype=dtype, requires_grad=records_grad)
-            v = torch.zeros(v_shape, device=device, dtype=dtype, requires_grad=records_grad)
-            out = _block_sparse_attention(q, k, v, block_masks, call.scaling)
-            if records_grad:
-                out.sum().backward()
+        # Dynamo specializes size-one dimensions even with dynamic=True; warm both batch families.
+        batches = (1, 2) if env_flag("HALO_BATCHED_FLEX_SLIDING", True) else (1,)
+        for batch in batches:
+            q_shape, k_shape = (batch, call.heads, seq, call.head_dim), (batch, call.kv_heads, seq, call.head_dim)
+            v_shape = (batch, call.kv_heads, seq, call.v_head_dim)
+            for records_grad in (True, False):
+                q = torch.zeros(q_shape, device=device, dtype=dtype, requires_grad=records_grad)
+                k = torch.zeros(k_shape, device=device, dtype=dtype, requires_grad=records_grad)
+                v = torch.zeros(v_shape, device=device, dtype=dtype, requires_grad=records_grad)
+                out = _block_sparse_attention(q, k, v, block_masks * batch, call.scaling)
+                if records_grad:
+                    out.sum().backward()
     _warmed_deterministic = torch.are_deterministic_algorithms_enabled()
     logger.info(
         f"Compiled the {SDPA_FLEX_SLIDING} FlexAttention kernels of {len(calls)} call(s) (training and forward-only)"

@@ -137,6 +137,10 @@ Read from the environment (not the YAML); set in the launch command / `.env`. To
 | `HALO_WIDE_HEAD_TRITON` | on | `0` disables wide-head causal Triton attention. Requires Triton, CUDA bf16, SM90 or newer, `D=512`, equal sequence lengths and divisible GQA heads; only pure causal calls at the dispatch thresholds engage. See [Flash Attention](../optimization/flash-attention.md#model-specific-handling). |
 | `HALO_ADAMW_BF16_MULTI_TENSOR` | on | Up to 256 tensors per AdamWBF16 launch on SM90/100/103; `0` selects TABLE_SIZE=1. Requires target-hardware bitwise qualification. |
 | `HALO_ADAMW_BF16_REUSE_STAGING` | on | Reuse two event-fenced pinned table slabs per optimizer stream; `0` allocates pinned tables per launch. |
+| `HALO_ADAMW_BF16_SM90_MAXNREG` | `0` | SM90 register cap for AdamWBF16; zero leaves it uncapped, a positive integer sets the cap. Other devices retain 32. |
+| `HALO_ADAMW_BF16_CACHE_TABLES` | on | Reuse AdamWBF16 index layouts after validating every live pointer, element count and contiguity; seeds and hyperparameters refresh each step. |
+| `HALO_DEFER_EXPERT_GRAD_DIV` | on | Defer the single-EP-group power-of-two expert divide into the norm and fused bf16 AdamWBF16 update when clipped and stepped gradient sets match. Unsupported paths keep the in-place divide. |
+| `HALO_BATCHED_FLEX_SLIDING` | on | Identical interval-mask rows share one BlockMask and one batched FlexAttention call. Warm-up covers batch-one and larger-batch graphs; `0` restores per-row calls. |
 | `HALO_GRAD_SWEEP_CACHE` | on | Cache ordered gradient membership and bypass non-expert classification in the single-EP-group divide-only sweep. `0` restores per-step classification. |
 | `HALO_SOFTCAP_ASYNC_DENOM` | on | Resolve the Gemma 4 fused CE denominator before the backbone, with the original Python reciprocal precision. `0` restores the late scalar read. |
 | `HALO_FA3_SLIDING` | off | Existing opt-in FA3 sliding-attention substitution. Keep off for the Gemma 4 V3/V4 loss-parity comparisons; mask metadata optimization does not enable it. |

@@ -30,6 +30,10 @@ _KNOBS_AT_DEFAULT = {
     "DIST_STORE_TIMEOUT_HOURS": "4",
     "DIST_FS_PROBE_TIMEOUT_SECONDS": "60",
     "HALO_FLEX_SLIDING": "1",
+    "HALO_DEFER_EXPERT_GRAD_DIV": "1",
+    "HALO_ADAMW_BF16_SM90_MAXNREG": "0",
+    "HALO_ADAMW_BF16_CACHE_TABLES": "1",
+    "HALO_BATCHED_FLEX_SLIDING": "1",
     "HALO_FP32_MATMUL_PRECISION": "highest",
 }
 
@@ -74,6 +78,21 @@ def test_default_valued_env_is_not_a_divergence(monkeypatch):
         "a knob set to its own default must resolve identically to unset; comparing raw env "
         f"strings would reject this aligned pair (unset={unset}, explicit={explicit})"
     )
+
+
+@pytest.mark.parametrize(
+    "name,value",
+    [
+        ("HALO_DEFER_EXPERT_GRAD_DIV", "0"),
+        ("HALO_ADAMW_BF16_SM90_MAXNREG", "32"),
+        ("HALO_ADAMW_BF16_CACHE_TABLES", "0"),
+        ("HALO_BATCHED_FLEX_SLIDING", "0"),
+    ],
+)
+def test_v5_divergence_is_detected(monkeypatch, name, value):
+    default = _settings_with(monkeypatch, {})
+    changed = _settings_with(monkeypatch, {name: value})
+    assert changed[name] != default[name]
 
 
 def test_truthy_spellings_agree(monkeypatch):

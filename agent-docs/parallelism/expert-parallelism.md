@@ -685,3 +685,16 @@ EP correctness gate (gpt-oss-20b, EP=2 against the undistributed forward) is
 `torchrun --nproc_per_node=2 tests/gpu/parallelism/ep/test_ep_modes_vs_reference.py --model gpt_oss_20b --mode ep`;
 a new family's EP=2-vs-stock row in `tests/gpu/parallelism/ep/test_ep_family_vs_reference.py` comes from its
 `TINY_MOE_FAMILIES` entry.
+
+### Deferred expert division and norm collectives
+
+`HALO_DEFER_EXPERT_GRAD_DIV` defaults on for a single EP group whose divisor is a power of two.
+The EP clip hands that divide to a qualifying fused CUDA bf16 AdamWBF16, scales the expert squared
+norm by the squared reciprocal, and clears the pending divide after the handoff. The same eligibility
+check runs when `max_grad_norm <= 0`; a sweep outside the clip uses the original divide. See
+[BF16 optimizer](../optimization/bf16-optimizer.md) for eligibility and exception handling.
+
+When FSDP has no trainer device mesh and its shard group is the exact dispatch EP group, with
+`expert_tp_size == 1`, the FSDP and expert squared norms share one two-element SUM all-reduce.
+Other groups and expert tensor parallelism keep separate collectives. The first non-expert DTensor
+shard-group lookup is cached until model replacement or parameter-cache invalidation after a wrap.

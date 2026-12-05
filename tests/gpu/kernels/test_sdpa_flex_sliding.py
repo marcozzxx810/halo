@@ -500,6 +500,8 @@ def test_one_warmup_serves_every_later_call():
         ([200], 1, "qkv", False),
         ([256], 1, "qkv", False),
         ([257], 2, "qkv", False),
+        ([384], 3, "qkv", False),
+        ([257], 6, "qkv", False),
         ([40, 20, 70], 3, "qkv", False),
         ([300], 1, "q", False),
         ([300], 2, "qkv", True),
@@ -516,7 +518,8 @@ def test_one_warmup_serves_every_later_call():
             k = torch.randn(batch, kv_heads, seq, dim, **shape).requires_grad_("k" in (trainable or ""))
             v = torch.randn(batch, kv_heads, seq, dim, **shape).requires_grad_("v" in (trainable or ""))
             dense = _sliding_mask(lengths).expand(batch, 1, seq, seq).clone()
-            dense[-1, :, :, : seq // 3] = False  # The last row pads its first third.
+            if batch == 1 or (batch == 3 and len(lengths) > 1):
+                dense[-1, :, :, : seq // 3] = False  # Exercise distinct rows as well as identical batches.
             with (
                 torch.set_grad_enabled(trainable is not None),
                 torch.autocast("cuda", dtype=torch.bfloat16, enabled=autocast),
@@ -544,7 +547,27 @@ def test_one_warmup_serves_every_later_call():
     graphs = counters["stats"]["unique_graphs"]
     signatures = len(sdpa_flex_sliding.flex_attention_calls(model))
     assert signatures == 2, "premise: a sliding call and the 128-wide global layers' call"
-    assert graphs == 2 * signatures, f"{graphs} compiled graphs; the warm-up compiles two per call"
+    batch_families = 2 if sdpa_flex_sliding.env_flag("HALO_BATCHED_FLEX_SLIDING", True) else 1
+    assert graphs == 2 * batch_families * signatures, f"{graphs} compiled graphs; warm-up covers each batch family"
+
+
+def test_identical_rows_are_bitwise_equal_batched():
+    for batch, seq, packed in ((2, 257, False), (3, 384, True)):
+        generator = torch.Generator(device="cuda").manual_seed(501)
+        q = torch.randn(batch, 4, seq, 64, device="cuda", dtype=torch.bfloat16, generator=generator)
+        k = torch.randn(batch, 2, seq, 64, device="cuda", dtype=torch.bfloat16, generator=generator)
+        v = torch.randn(batch, 2, seq, 64, device="cuda", dtype=torch.bfloat16, generator=generator)
+        dense = _sliding_mask([seq // 2, seq - seq // 2] if packed else [seq]).expand(batch, 1, seq, seq)
+        result = []
+        for enabled in ("0", "1"):
+            with patch.dict(os.environ, {"HALO_BATCHED_FLEX_SLIDING": enabled, "HALO_FAST_SLIDING_MASK": "1"}):
+                inputs = [t.detach().clone().requires_grad_() for t in (q, k, v)]
+                masks = sdpa_flex_sliding.row_block_masks(dense.clone())
+                out = sdpa_flex_sliding._block_sparse_attention(*inputs, masks, 0.125)
+                out.sum().backward()
+                result.append((out.detach(), *(t.grad for t in inputs)))
+        for left, right in zip(*result, strict=True):
+            assert torch.equal(left, right), (batch, seq, packed)
 
 
 def test_a_warmed_gemma4_model_runs_without_compiling():
@@ -725,6 +748,7 @@ def run(ctx) -> dict:
         checks, "the_resolver_picks_sliding_and_wide_head_models", test_the_resolver_picks_sliding_and_wide_head_models
     )
     record_check(checks, "one_warmup_serves_every_later_call", test_one_warmup_serves_every_later_call)
+    record_check(checks, "identical_rows_bitwise_batched", test_identical_rows_are_bitwise_equal_batched)
     record_check(
         checks, "a_warmed_gemma4_model_runs_without_compiling", test_a_warmed_gemma4_model_runs_without_compiling
     )

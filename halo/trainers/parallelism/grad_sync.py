@@ -181,8 +181,19 @@ class GradientSyncMixin:
             # tokens, so the experts take only the divide, with no collective. Per-tensor div_, whose CUDA kernel
             # multiplies by the reciprocal unlike _foreach_div_'s true divide, is the rounding single-group expert
             # grads train with.
-            for grad in (param.grad for param in expert_params if param.grad is not None):
-                grad.div_(expert_divisor)
+            optimizer = getattr(self, "_expert_grad_div_optimizer", None)
+            active = [param for param in expert_params if param.grad is not None]
+            if (
+                env_flag("HALO_DEFER_EXPERT_GRAD_DIV", True)
+                and expert_divisor > 1
+                and expert_divisor & (expert_divisor - 1) == 0
+                and optimizer is not None
+                and optimizer.supports_deferred_expert_grad_div(active)
+            ):
+                self._pending_expert_grad_divisor = (expert_divisor, frozenset(id(p) for p in active))
+            else:
+                for param in active:
+                    param.grad.div_(expert_divisor)
             return
 
         if replica_group is not None:

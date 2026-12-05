@@ -31,9 +31,11 @@ A resumed run restores `step` with the optimizer state, so it rounds exactly as 
 
 ## Fused launch
 
+On SM90 the kernel leaves its register count uncapped (`HALO_ADAMW_BF16_SM90_MAXNREG=0`); a positive override sets a cap. Other capabilities retain 32 registers. The GPU qualification `tests/gpu/optimizers/test_adamw_bf16_v5_parity.py` compares uncapped against 32, deferred expert scaling against the in-place divide, and cached against rebuilt tables with exact tensor equality, including device skips and gradient pointer replacement.
+
 On sm_90, sm_100 and sm_103 (Hopper, B200, B300) one launch steps up to 256 bf16 parameters that share a device, dtypes and launch specialization, so a step costs a few launches whatever the parameter count. A launch goes out as soon as its 256 are collected, while the host builds the rest. On other GPUs, or with `HALO_ADAMW_BF16_MULTI_TENSOR=0`, each launch steps one parameter. SM90 batching requires the bitwise qualification in `tests/gpu/optimizers/test_adamw_bf16_sm90_parity.py` before a measured run. The optimizer's build line names the step the run's bf16 parameters take: `fused Triton step, up to 256 per launch`, `up to 1 per launch`, or `eager step` off CUDA.
 
-Two pinned staging slabs per optimizer stream alternate across steps; disjoint slices hold every launch in a step. A CUDA event fences each slab before reuse, including when a later launch raises. `HALO_ADAMW_BF16_REUSE_STAGING=0` restores per-launch pinned allocation. Gradient pointers and scalars are rebuilt from live tensors each step.
+Two pinned staging slabs per optimizer stream alternate across steps; disjoint slices hold every launch in a step. A CUDA event fences each slab before reuse, including when a later launch raises. `HALO_ADAMW_BF16_REUSE_STAGING=0` restores per-launch pinned allocation. The layout cache validates every live parameter, gradient and moment pointer, element count and contiguity before reusing the index table. Seeds and hyperparameters refresh each step; a pointer or layout change rebuilds the table. `HALO_ADAMW_BF16_CACHE_TABLES=0` rebuilds every table.
 
 A per-step table, copied to the device pinned and non-blocking, holds one row per tensor: its local-shard offsets, element count, scalars, seed and first program. Each program steps up to 16 consecutive 1024-element blocks of one tensor, which it finds by binary search over the first-program column (8 probes at the cap). The block's index within its tensor keys the Philox counter, so every element draws the noise a launch over its tensor alone would, and the result is bit-identical to stepping each tensor in its own launch.
 
@@ -161,3 +163,13 @@ CUDA_VISIBLE_DEVICES=0 python tests/gpu/optimizers/bench_adamw_bf16.py
 
 - [Stochastic Rounding for BF16 Training](https://arxiv.org/abs/2010.06192)
 - [DeepSeek V3 Technical Report](https://arxiv.org/abs/2412.19437), which keeps the AdamW moments in bf16 at 671B scale
+
+The single-EP-group sweep can defer an expert divisor greater than one that is a power of two
+(`HALO_DEFER_EXPERT_GRAD_DIV`, on). The EP clip qualifies the optimizer even with clipping disabled:
+its gradient-bearing parameters must exactly match the clipped set, and every expert gradient must
+belong to its contiguous CUDA bf16 fused path. The norm applies the squared reciprocal to the expert
+bucket. AdamWBF16 partitions expert and other updates, folds the reciprocal into the device clip
+coefficient, and passes the same skip flag to both partitions. Without clipping it caches a device
+scalar for the reciprocal. Unsupported optimizers, fp32 or CPU experts, non-power-of-two divisors,
+and a pre-step sweep without a clip keep the original per-gradient divide. Pending scales clear on
+step completion, failure and zero_grad; a failed clip materializes any divide it could not transfer.

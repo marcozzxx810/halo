@@ -18,7 +18,15 @@ from halo.distributed.expert_parallel.deepep.settings import (
 )
 from halo.distributed.fsdp import layers_per_shard_group
 from halo.distributed.grad_reduce import GRAD_BUCKET_MB
-from halo.env import env_flag, env_str, fs_probe_timeout, nccl_timeout, store_timeout, weight_sync_gather_ahead
+from halo.env import (
+    env_flag,
+    env_int,
+    env_str,
+    fs_probe_timeout,
+    nccl_timeout,
+    store_timeout,
+    weight_sync_gather_ahead,
+)
 from halo.model_loading.dtype import resolved_float32_matmul_precision
 from halo.models.attention.sdpa_flex_sliding import flex_sliding_enabled
 from halo.models.attention.selection import FLASH_ATTENTION_DETERMINISTIC_ENV, flash_attention_deterministic
@@ -56,6 +64,10 @@ def rank_uniform_settings() -> dict[str, object]:
         "EP_DISABLE_GIN": os.environ.get("EP_DISABLE_GIN", "").strip() or None,
         FLASH_ATTENTION_DETERMINISTIC_ENV: flash_attention_deterministic(),
         "HALO_FLEX_SLIDING": flex_sliding_enabled(),
+        "HALO_DEFER_EXPERT_GRAD_DIV": env_flag("HALO_DEFER_EXPERT_GRAD_DIV", True),
+        "HALO_ADAMW_BF16_SM90_MAXNREG": env_int("HALO_ADAMW_BF16_SM90_MAXNREG", 0),
+        "HALO_ADAMW_BF16_CACHE_TABLES": env_flag("HALO_ADAMW_BF16_CACHE_TABLES", True),
+        "HALO_BATCHED_FLEX_SLIDING": env_flag("HALO_BATCHED_FLEX_SLIDING", True),
         "HALO_FP32_MATMUL_PRECISION": resolved_float32_matmul_precision(),
         "HALO_WEIGHT_SYNC_GATHER_AHEAD": weight_sync_gather_ahead(),
         "HALO_WEIGHT_SYNC_PARITY_PROBE": resolve_parity_probe_mode(),

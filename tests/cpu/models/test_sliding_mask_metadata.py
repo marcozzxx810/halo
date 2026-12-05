@@ -97,9 +97,9 @@ def test_single_coalesced_check_for_standard_sft_batches():
     ):
         mask = _mask("window")
         first = sliding.row_block_masks(mask)
-        assert checks == ["item"]
+        assert checks == ["tolist"]
         assert sliding.row_block_masks(mask) is first
-        assert checks == ["item"]
+        assert checks == ["tolist"]
         checks.clear()
         assert sliding.causal_documents(_mask("causal")) is not None
         assert checks == ["tolist"]

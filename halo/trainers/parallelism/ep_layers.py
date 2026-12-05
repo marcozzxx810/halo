@@ -79,6 +79,7 @@ class EPLayersMixin:
         """Call after replacing parameters or wrapping in place; gradient membership shares this invalidation."""
         self._param_id_caches.clear()
         self._deferred_param_cache = None
+        self._grad_norm_fsdp_group_cache = None
 
     def _memoized_param_ids(self, key: str, build: Callable[[], set[int]]) -> set[int]:
         if key not in self._param_id_caches:
