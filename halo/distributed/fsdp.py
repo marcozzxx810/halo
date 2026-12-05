@@ -24,6 +24,7 @@ from torch.distributed.utils import _apply_to_tensors
 from transformers.modeling_utils import PreTrainedModel
 
 from halo.distributed.mesh import MeshDim, build_dp_mesh, mesh_dim_names
+from halo.env import env_flag, env_str
 from halo.models.introspection.loops import module_calls
 from halo.models.introspection.modality import config_declares_multimodality
 from halo.models.introspection.module_tree import (
@@ -219,7 +220,14 @@ def _layer_units(
 
 
 def layers_per_shard_group(reshard_after_forward: bool) -> int:
-    return 1 if reshard_after_forward else LAYERS_PER_UNIT
+    raw = env_str("HALO_FSDP_LAYERS_PER_UNIT")
+    try:
+        per_unit = LAYERS_PER_UNIT if raw is None or not raw.strip() else int(raw)
+    except ValueError:
+        raise ValueError("HALO_FSDP_LAYERS_PER_UNIT must be 2, 4, or 6") from None
+    if per_unit not in (2, 4, 6):
+        raise ValueError("HALO_FSDP_LAYERS_PER_UNIT must be 2, 4, or 6")
+    return 1 if reshard_after_forward else per_unit
 
 
 def _install_unit_hooks(unit: list[nn.Module]) -> None:
@@ -323,6 +331,19 @@ def _agree_grad_presence_before_reducing(module: nn.Module) -> None:
     group.post_backward = agreeing_post_backward
 
 
+def _install_forward_prefetch(modules: Sequence[nn.Module]) -> None:
+    """Prefetch one next unique group, in execution order, using its first module as representative."""
+    representatives = []
+    seen = set()
+    for module in modules:
+        group = module._get_fsdp_state()._fsdp_param_group
+        if group is not None and id(group) not in seen:
+            seen.add(id(group))
+            representatives.append(module)
+    for index, module in enumerate(representatives):
+        module.set_modules_to_forward_prefetch(representatives[index + 1 : index + 2])
+
+
 def apply_fsdp2_per_layer(
     model: nn.Module,
     dp_mesh: DeviceMesh,
@@ -367,6 +388,7 @@ def apply_fsdp2_per_layer(
         _reject_unreachable_decoder_layers(model)
 
     sharded = 0
+    unit_representatives = []
     split_off: list[str] = []
     if layers is not None:
         head = find_mtp_head(model)
@@ -375,6 +397,8 @@ def apply_fsdp2_per_layer(
         left_out = [_left_out((layer,), root_reserved) for layer in layers]
         splits = [_uniform_dtype_split(layer, scoped) for layer, scoped in zip(layers, left_out, strict=True)]
         per_unit = layers_per_shard_group(reshard_after_forward) if layers_per_unit is None else layers_per_unit
+        if per_unit < 1:
+            raise ValueError("layers_per_unit must be positive")
         layer_calls = module_calls(model)
         units = _layer_units(trunk, splits, left_out, per_unit, [layer_calls.get(id(layer), 1) for layer in trunk])
         if head is not None:
@@ -386,6 +410,7 @@ def apply_fsdp2_per_layer(
                 for module in splits[index]:
                     _shard(module, reserved=root_reserved)
             _shard(*unit_layers, reserved=root_reserved)
+            unit_representatives.append(unit_layers[0])
             if len(unit_layers) > 1:
                 _install_unit_hooks(unit_layers)
             for index in unit:
@@ -404,6 +429,11 @@ def apply_fsdp2_per_layer(
     if model is not embed_backbone or layers is None:
         _shard(model, reserved=IdentityParamSet())
         sharded += 1
+
+    if env_flag("HALO_FSDP_FORWARD_PREFETCH", False) and layers is not None:
+        # The root gathers tied weights before embedding; unit hooks remain on the first/last layers.
+        prefix = [embed_backbone] if model is embed_backbone else [model, embed_backbone]
+        _install_forward_prefetch([*prefix, *unit_representatives])
 
     if config_declares_multimodality(getattr(model, "config", None)):
         for module in {embed_backbone, model}:

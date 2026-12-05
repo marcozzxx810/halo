@@ -18,6 +18,7 @@ from halo.distributed.fsdp import (
 from halo.distributed.grad_reduce import agree_grad_presence, reduce_grads_bucketed
 from halo.distributed.mesh import MeshDim, mesh_dim_names, tp_group
 from halo.distributed.tensor_parallel.plain_params import hand_sliced_suffixes, per_head_norm_param_names
+from halo.env import env_flag
 from halo.runtime.ranks import is_global_main_process
 from halo.trainers.parallelism.ep_layers import require_ep_config
 from halo.trainers.parallelism.grad_clipping import is_clipping_enabled
@@ -213,16 +214,36 @@ class GradientSyncMixin:
         """``(expert, world, replica)``: expert FFN shards (SUM over replicas, then the DP divide), router / replicated
         EP / plain non-expert params (AVG over the DP scope), and non-expert FSDP shards within the EP group
         (``is_deferred_dp``: replica-group AVG)."""
+        use_cache = env_flag("HALO_GRAD_SWEEP_CACHE", True)
+        expert_only = use_cache and not ep_cfg.sweep_reduces_across_replicas
+        model = self._top_level_model()
+        context = (getattr(self, "model", model), model, getattr(self, "_fsdp_wrapped", False))
+        cached = getattr(self, "_deferred_param_cache", None)
+        if use_cache and (cached is None or cached[0][:3] != context):
+            # An in-place wrap uses invalidate_param_caches; replacement model/wrap state is detectable here too.
+            getattr(self, "_param_id_caches", {}).clear()
+            self._deferred_param_cache = cached = None
         expert_ids = self._get_sharded_expert_param_ids()
-        ep_ids = self._get_ep_param_ids()
+        ep_ids = None if expert_only else self._get_ep_param_ids()
+        topology = None if expert_only else (ep_cfg.is_deferred_dp, ep_cfg.ep_group_size)
+        key = (*context, id(expert_ids), id(ep_ids), expert_only, topology)
+        if not use_cache:
+            cached = None
+        # Retain every parameter's trainability bit, including frozen ones that may be unfrozen later.
+        named = cached[1] if cached is not None and cached[0] == key else tuple(model.named_parameters())
+        trainability = tuple(param.requires_grad for _, param in named)
+        if cached is not None and cached[0] == key and cached[2] == trainability:
+            return cached[3]
         expert_params: list[nn.Parameter] = []
         world_params: list[nn.Parameter] = []
         replica_params: list[nn.Parameter] = []
-        for name, param in self._top_level_model().named_parameters():
+        for name, param in named:
             if not param.requires_grad:
                 continue
             if id(param) in expert_ids:
                 expert_params.append(param)
+            elif expert_only:
+                continue
             elif id(param) in ep_ids or not isinstance(param.data, DTensor):
                 world_params.append(param)
             elif ep_cfg.is_deferred_dp:
@@ -235,7 +256,10 @@ class GradientSyncMixin:
                         f"'{name}'. This topology must not set is_deferred_dp."
                     )
                 replica_params.append(param)
-        return expert_params, world_params, replica_params
+        result = expert_params, world_params, replica_params
+        if use_cache:
+            self._deferred_param_cache = (key, named, trainability, result, expert_ids, ep_ids)
+        return result
 
     def _non_expert_params(self, params) -> list[nn.Parameter]:
         """``params`` minus the rank-owned EP/ETP expert shards; selected structurally, never by rank-local grad

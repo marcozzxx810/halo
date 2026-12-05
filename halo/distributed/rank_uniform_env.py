@@ -16,8 +16,9 @@ from halo.distributed.expert_parallel.deepep.settings import (
     DEEPEP_NUM_SMS,
     EP_CAPACITY_DEDUP,
 )
+from halo.distributed.fsdp import layers_per_shard_group
 from halo.distributed.grad_reduce import GRAD_BUCKET_MB
-from halo.env import fs_probe_timeout, nccl_timeout, store_timeout, weight_sync_gather_ahead
+from halo.env import env_flag, env_str, fs_probe_timeout, nccl_timeout, store_timeout, weight_sync_gather_ahead
 from halo.model_loading.dtype import resolved_float32_matmul_precision
 from halo.models.attention.sdpa_flex_sliding import flex_sliding_enabled
 from halo.models.attention.selection import FLASH_ATTENTION_DETERMINISTIC_ENV, flash_attention_deterministic
@@ -33,6 +34,10 @@ def rank_uniform_settings() -> dict[str, object]:
     """Settings every rank of a collective path must agree on, as resolved values, so a launcher exporting a default on
     the head node only still passes. ``EP_DISABLE_GIN`` is DeepEP's raw string; unset or blank, the elastic backend
     derives it from topology identically on every rank of a group."""
+    try:
+        fsdp_unit = layers_per_shard_group(False)
+    except ValueError:
+        fsdp_unit = env_str("HALO_FSDP_LAYERS_PER_UNIT")
     return {
         "HALO_EP_CAPACITY_DEDUP": EP_CAPACITY_DEDUP,
         "HALO_DEEPEP_GPU_TIMEOUT_SECONDS": DEEPEP_GPU_TIMEOUT_S,
@@ -41,6 +46,8 @@ def rank_uniform_settings() -> dict[str, object]:
         "HALO_DEEPEP_GIN_MAX_TOKENS_PER_RANK": GIN_MAX_TOKENS_PER_RANK,
         # In the operator's unit, so a divergence message names a value they can grep for.
         "HALO_GRAD_BUCKET_MB": GRAD_BUCKET_MB,
+        "HALO_FSDP_LAYERS_PER_UNIT": fsdp_unit,
+        "HALO_FSDP_FORWARD_PREFETCH": env_flag("HALO_FSDP_FORWARD_PREFETCH", False),
         "HALO_CHECKPOINT_WRITE_THREADS": resolve_checkpoint_write_threads(),
         "HALO_CHECKPOINT_WRITERS_PER_NODE": resolve_checkpoint_writers_per_node(),
         "DIST_NCCL_TIMEOUT_MINUTES": nccl_timeout() // timedelta(minutes=1),
@@ -69,6 +76,7 @@ def agree_rank_uniform_env() -> None:
         "Every rank of the job must agree on these — the check is world-wide, because "
         "HALO_EP_CAPACITY_DEDUP changes how many collectives a rank runs, HALO_GRAD_BUCKET_MB sets "
         "the chunk boundaries of the bucketed gradient reductions (EP, TP and QLoRA sweeps alike), "
+        "HALO_FSDP_LAYERS_PER_UNIT / HALO_FSDP_FORWARD_PREFETCH the grouping and order of FSDP gathers, "
         "HALO_CHECKPOINT_WRITE_THREADS whether a rank refuses a save its peers have entered, "
         "HALO_CHECKPOINT_WRITERS_PER_NODE which ranks retain which chunks of a gathered save, "
         "DIST_NCCL_TIMEOUT_MINUTES / DIST_STORE_TIMEOUT_HOURS decide which rank gives up on a join "
@@ -80,6 +88,7 @@ def agree_rank_uniform_env() -> None:
         "HALO_WEIGHT_SYNC_PARITY_PROBE whether a rank runs the first push's probe forward, and the rest are wire "
         "parameters shared by both ends of the all-to-all.",
     )
+    layers_per_shard_group(False)
     # Agreed by now, so a refused count raises on every rank before a save's first gather.
     validate_checkpoint_write_threads(resolve_checkpoint_write_threads())
     validate_checkpoint_writers_per_node(resolve_checkpoint_writers_per_node())

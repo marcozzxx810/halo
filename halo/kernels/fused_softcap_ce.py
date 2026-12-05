@@ -28,6 +28,19 @@ def fused_softcap_ce_enabled() -> bool:
     return env_flag("HALO_FUSED_SOFTCAP_CE", True)
 
 
+def resolve_softcap_denominator(
+    labels: torch.Tensor | None,
+    shift_labels: torch.Tensor | None,
+    num_items_in_batch: int | float | torch.Tensor | None,
+    ignore_index: int = -100,
+) -> float:
+    """Resolve the original Python-float denominator; call before the backbone to avoid draining its work."""
+    if num_items_in_batch is not None:
+        return float(num_items_in_batch.item() if isinstance(num_items_in_batch, torch.Tensor) else num_items_in_batch)
+    targets = shift_labels if shift_labels is not None else labels[..., 1:]
+    return float((targets != ignore_index).sum().clamp(min=1).item())
+
+
 if triton is not None:
 
     @triton.jit
@@ -176,7 +189,7 @@ def fused_softcap_causal_lm_loss(
     softcap: float,
     shift_labels: torch.Tensor | None = None,
     ignore_index: int = -100,
-    num_items_in_batch: int | torch.Tensor | None = None,
+    num_items_in_batch: int | float | torch.Tensor | None = None,
     chunk_size: int = 2048,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Exact drop-in causal LM loss + token accuracy for softcapped large-vocab heads."""
@@ -189,12 +202,11 @@ def fused_softcap_causal_lm_loss(
         flat_labels = labels[..., 1:].reshape(-1)
 
     valid_count = (flat_labels != ignore_index).sum()
-    if num_items_in_batch is not None:
-        denom = float(
-            num_items_in_batch.item() if isinstance(num_items_in_batch, torch.Tensor) else num_items_in_batch
-        )
-    else:
-        denom = float(valid_count.clamp(min=1).item())
+    denom = (
+        resolve_softcap_denominator(labels, shift_labels, num_items_in_batch, ignore_index)
+        if num_items_in_batch is not None
+        else float(valid_count.clamp(min=1).item())
+    )
     if denom <= 0.0:
         zero = flat_hidden.sum() * 0.0
         return zero.float(), torch.zeros((), device=flat_hidden.device, dtype=torch.float32)

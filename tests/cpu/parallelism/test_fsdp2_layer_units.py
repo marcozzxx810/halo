@@ -34,6 +34,7 @@ from halo.distributed.expert_parallel.config import EPConfig
 from halo.distributed.expert_parallel.moe_layer.layer import named_ep_layers
 from halo.distributed.expert_parallel.parallelize import apply_ep_layers
 from halo.distributed.fsdp import IdentityParamSet, apply_fsdp2_per_layer, fsdp2_modules, mixed_precision_policy
+from halo.env import env_pinned
 from halo.models.gradient_checkpointing import enable_scoped_gradient_checkpointing
 from tests.common.checkpoint_io import load_context, safetensors_state_dict, save_context, shard_store_context
 from tests.common.gloo import run_gloo_ranks
@@ -606,6 +607,51 @@ def test_the_wrap_groups_layers_under_zero2_and_not_under_zero3(single_rank_mesh
     states = [layer._get_fsdp_state() for layer in model.model.layers]
     units = [[index for index, state in enumerate(states) if state is each] for each in dict.fromkeys(states)]
     assert units == expected and groups == len(expected) + 2, (units, groups)
+
+
+def _v4_unit_worker(rank: int, out: str) -> None:
+    mesh = init_device_mesh("cpu", (WORLD,))
+    records = {}
+    for gc in ("off", "reentrant"):
+        for unit in (2, 4, 6):
+            for prefetch in ("0", "1"):
+                with env_pinned("HALO_FSDP_FORWARD_PREFETCH", prefetch):
+                    records[f"{gc}|{unit}|{prefetch}"] = _attempt(_train, Case(layers=7, gc=gc), unit, mesh)
+    with open(f"{out}.{rank}", "w") as handle:
+        json.dump(records, handle)
+
+
+def test_v4_units_and_prefetch_train_bit_for_bit(tmp_path_factory):
+    for records in _spawn(_v4_unit_worker, tmp_path_factory, "v4_units", WORLD):
+        for gc in ("off", "reentrant"):
+            reference = _ok(records[f"{gc}|2|0"], f"{gc}|2|0")
+            for unit in (2, 4, 6):
+                for prefetch in ("0", "1"):
+                    name = f"{gc}|{unit}|{prefetch}"
+                    actual = _ok(records[name], name)
+                    for key in ("loss", "grads", "weights", "layout"):
+                        assert actual[key] == reference[key], (name, key)
+                    assert all(actual["settled"]), name
+
+
+@pytest.mark.parametrize("unit", [2, 4, 6])
+@pytest.mark.parametrize("prefetch", [False, True])
+def test_env_units_and_prefetch_representatives(single_rank_mesh, monkeypatch, unit, prefetch):
+    monkeypatch.setenv("HALO_FSDP_LAYERS_PER_UNIT", str(unit))
+    monkeypatch.setenv("HALO_FSDP_FORWARD_PREFETCH", str(int(prefetch)))
+    model, _ = _build(Case(layers=7, gc="off"), None)
+    policy = mixed_precision_policy(torch.bfloat16, fp32_reduce=True, cast_forward_inputs=True)
+    apply_fsdp2_per_layer(model, single_rank_mesh, policy, False, IdentityParamSet())
+    layers = list(model.model.layers)
+    representatives = [model, model.model, *layers[::unit]]
+    for start in range(0, len(layers), unit):
+        assert all(
+            layer._get_fsdp_state() is layers[start]._get_fsdp_state() for layer in layers[start : start + unit]
+        )
+    if prefetch:
+        for i, representative in enumerate(representatives):
+            expected = [m._get_fsdp_state() for m in representatives[i + 1 : i + 2]]
+            assert representative._get_fsdp_state()._states_to_forward_prefetch == expected
 
 
 def test_the_unit_hooks_internals_exist(single_rank_mesh):

@@ -129,5 +129,46 @@ def test_passthrough_preserves_arguments_and_result(model, monkeypatch, mode):
     assert call["custom"] == "kept"
 
 
+@pytest.mark.parametrize("early", [False, True])
+@pytest.mark.parametrize("denominator", [None, 7, 0, -1, 16777217, 3.25])
+def test_denominator_read_precedes_backbone_with_identical_python_bits(model, monkeypatch, early, denominator):
+    monkeypatch.setenv("HALO_SOFTCAP_ASYNC_DENOM", str(int(early)))
+    monkeypatch.setattr(torch.Tensor, "is_cuda", property(lambda self: True))
+    events, resolved = [], []
+    original_item = torch.Tensor.item
+
+    def item(tensor, *args):
+        events.append("item")
+        return original_item(tensor, *args)
+
+    class RecordingBackbone(nn.Module):
+        def forward(self, **kwargs):
+            events.append("backbone")
+            return SimpleNamespace(
+                last_hidden_state=torch.zeros(1, 4, 4), past_key_values=None, hidden_states=None, attentions=None
+            )
+
+    def loss(hidden, weight, labels, **kwargs):
+        resolved.append(
+            gemma4_softcap_head.resolve_softcap_denominator(
+                labels, kwargs["shift_labels"], kwargs["num_items_in_batch"]
+            )
+        )
+        return hidden.sum(), torch.tensor(0.0)
+
+    model.model = RecordingBackbone()
+    assert gemma4_softcap_head.maybe_install_gemma4_softcap_head(model)
+    monkeypatch.setattr(torch.Tensor, "item", item)
+    monkeypatch.setattr(gemma4_softcap_head, "fused_softcap_causal_lm_loss", loss)
+    count = None if denominator is None else torch.tensor(denominator)
+    labels = torch.tensor([[1, 2, -100, 4]])
+    model(input_ids=labels, labels=labels, num_items_in_batch=count)
+    assert events == (["item", "backbone"] if early else ["backbone", "item"])
+    expected = 2.0 if denominator is None else float(denominator)
+    assert resolved == [expected]
+    if expected > 0:
+        assert (1.0 / resolved[0]).hex() == (1.0 / expected).hex()
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

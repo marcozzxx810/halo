@@ -79,25 +79,29 @@ def _pad_to_tile(length: int) -> int:
     return -length % _TILE
 
 
-def key_intervals(allowed: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor] | None:
-    """Per query, the first and last key of a boolean ``[Q, K]`` mask as int32 ``[Q]`` tensors (an empty row gets
-    ``first = K``, ``last = -1``), or ``None`` when some query's keys are not one contiguous run."""
-    q_len, kv_len = allowed.shape
-    first = torch.empty(q_len, dtype=torch.int32, device=allowed.device)
+def _key_interval_metadata(allowed: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Device-only interval bounds and one contiguity verdict for a boolean ``[..., Q, K]`` mask."""
+    q_len, kv_len = allowed.shape[-2:]
+    first = torch.empty(allowed.shape[:-1], dtype=torch.int32, device=allowed.device)
     last = torch.empty_like(first)
     contiguous = torch.ones((), dtype=torch.bool, device=allowed.device)
     for start in range(0, q_len, _INTERVAL_ROWS):
-        rows = allowed[start : start + _INTERVAL_ROWS]
+        rows = allowed[..., start : start + _INTERVAL_ROWS, :]
         count = rows.sum(dim=-1, dtype=torch.int32)
-        lo = rows.view(torch.uint8).argmax(dim=-1)  # the first allowed key (0 for an empty row)
-        runs = rows[:, 0].to(torch.int32) + (rows[:, 1:] & ~rows[:, :-1]).sum(dim=-1, dtype=torch.int32)
+        lo = rows.view(torch.uint8).argmax(dim=-1)
+        runs = rows[..., 0].to(torch.int32) + (rows[..., 1:] & ~rows[..., :-1]).sum(dim=-1, dtype=torch.int32)
         contiguous &= (runs <= 1).all()
         empty = count == 0
-        first[start : start + rows.shape[0]] = torch.where(empty, kv_len, lo)
-        last[start : start + rows.shape[0]] = torch.where(empty, -1, lo + count - 1)
-    if not contiguous.item():  # one host sync per mask, which every sliding layer of a forward shares
-        return None
-    return first, last
+        first[..., start : start + rows.shape[-2]] = torch.where(empty, kv_len, lo)
+        last[..., start : start + rows.shape[-2]] = torch.where(empty, -1, lo + count - 1)
+    return first, last, contiguous
+
+
+def key_intervals(allowed: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor] | None:
+    """First/last allowed keys of a boolean ``[Q, K]`` mask, or ``None`` for non-contiguous runs.
+    Empty queries retain ``first = K, last = -1``."""
+    first, last, contiguous = _key_interval_metadata(allowed)
+    return (first, last) if contiguous.item() else None
 
 
 def interval_block_mask(first: torch.Tensor, last: torch.Tensor, kv_len: int) -> BlockMask:
@@ -134,12 +138,17 @@ def row_block_masks(attention_mask: torch.Tensor) -> list[BlockMask] | None:
         return masks or None
     kv_len = attention_mask.shape[-1]
     masks = []
-    for row in attention_mask.to(torch.bool):
-        intervals = key_intervals(row[0])
-        if intervals is None:
-            masks = []
-            break
-        masks.append(interval_block_mask(*intervals, kv_len))
+    if env_flag("HALO_FAST_SLIDING_MASK", True):
+        first, last, contiguous = _key_interval_metadata(attention_mask[:, 0].to(torch.bool))
+        if contiguous.item():
+            masks = [interval_block_mask(lo, hi, kv_len) for lo, hi in zip(first, last, strict=True)]
+    else:
+        for row in attention_mask.to(torch.bool):
+            intervals = key_intervals(row[0])
+            if intervals is None:
+                masks = []
+                break
+            masks.append(interval_block_mask(*intervals, kv_len))
     setattr(attention_mask, _BLOCK_MASKS_ATTR, masks)
     return masks or None
 
@@ -151,21 +160,38 @@ def causal_documents(attention_mask: torch.Tensor) -> tuple[torch.Tensor, int] |
         return getattr(attention_mask, _DOCUMENTS_ATTR)
     batch, _, seq, _ = attention_mask.shape
     positions = torch.arange(seq, dtype=torch.int32, device=attention_mask.device)
-    causal = torch.ones((), dtype=torch.bool, device=attention_mask.device)
-    starts, documents = [], None
-    for row in attention_mask:
-        intervals = key_intervals(row[0])
-        if intervals is None:
-            break
-        first, last = intervals
+    documents = None
+    if env_flag("HALO_FAST_SLIDING_MASK", True):
+        first, last, contiguous = _key_interval_metadata(attention_mask[:, 0])
         begins = first == positions
-        document_start = torch.where(begins, positions, 0).cummax(dim=0).values
-        causal &= ((last == positions) & (first == document_start)).all()
-        starts.append(positions[begins] + len(starts) * seq)
+        document_start = torch.where(begins, positions, 0).cummax(dim=-1).values
+        causal = contiguous & ((last == positions) & (first == document_start)).all()
+        # One coalesced check; dense SFT needs no dynamic nonzero or max-length readback.
+        is_causal, is_pure = torch.stack((causal, (first == 0).all())).tolist()
+        if is_causal:
+            if is_pure:
+                documents = torch.arange(batch + 1, device=attention_mask.device, dtype=torch.int32) * seq, seq
+            else:
+                offsets = torch.arange(batch, device=attention_mask.device, dtype=torch.int32)[:, None] * seq
+                starts = (positions + offsets)[begins]
+                cu_seqlens = torch.cat((starts, positions.new_tensor([batch * seq])))
+                documents = cu_seqlens, int(cu_seqlens.diff().max())
     else:
-        if causal.item():
-            cu_seqlens = torch.cat([*starts, positions.new_tensor([batch * seq])])
-            documents = cu_seqlens, int(cu_seqlens.diff().max())
+        causal = torch.ones((), dtype=torch.bool, device=attention_mask.device)
+        starts, documents = [], None
+        for row in attention_mask:
+            intervals = key_intervals(row[0])
+            if intervals is None:
+                break
+            first, last = intervals
+            begins = first == positions
+            document_start = torch.where(begins, positions, 0).cummax(dim=0).values
+            causal &= ((last == positions) & (first == document_start)).all()
+            starts.append(positions[begins] + len(starts) * seq)
+        else:
+            if causal.item():
+                cu_seqlens = torch.cat([*starts, positions.new_tensor([batch * seq])])
+                documents = cu_seqlens, int(cu_seqlens.diff().max())
     setattr(attention_mask, _DOCUMENTS_ATTR, documents)
     return documents
 
@@ -273,16 +299,20 @@ def _is_dense_sliding_causal_mask(
 
     positions = torch.arange(q_len, dtype=torch.int32, device=attention_mask.device)
     win_start = (positions - (sliding_window - 1)).clamp(min=0)
-    is_pure = torch.ones((), dtype=torch.bool, device=attention_mask.device)
-    for row in attention_mask.to(torch.bool):
-        intervals = key_intervals(row[0])
-        if intervals is None:
-            is_pure.fill_(False)
-            break
-        first, last = intervals
-        is_pure &= ((last == positions) & (first == win_start)).all()
+    if env_flag("HALO_FAST_SLIDING_MASK", True):
+        first, last, contiguous = _key_interval_metadata(attention_mask[:, 0].to(torch.bool))
+        result = bool((contiguous & ((last == positions) & (first == win_start)).all()).item())
+    else:
+        is_pure = torch.ones((), dtype=torch.bool, device=attention_mask.device)
+        for row in attention_mask.to(torch.bool):
+            intervals = key_intervals(row[0])
+            if intervals is None:
+                is_pure.fill_(False)
+                break
+            first, last = intervals
+            is_pure &= ((last == positions) & (first == win_start)).all()
 
-    result = bool(is_pure.item())
+        result = bool(is_pure.item())
     if cached is None:
         cached = {}
         attention_mask._halo_fa3_sliding_cache = cached

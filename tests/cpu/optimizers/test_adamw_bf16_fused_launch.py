@@ -124,9 +124,9 @@ class _CudaParameter(nn.Parameter):
 
 @pytest.fixture
 def capability(monkeypatch):
-    _tensors_per_launch.cache_clear()
+    adamw_bf16._multi_tensor_capable.cache_clear()
     yield lambda major_minor: monkeypatch.setattr(torch.cuda, "get_device_capability", lambda device: major_minor)
-    _tensors_per_launch.cache_clear()
+    adamw_bf16._multi_tensor_capable.cache_clear()
 
 
 def _compiled_asm(
@@ -342,17 +342,24 @@ def test_fused_update_carries_its_param_step_scalars_and_seed():
 
 
 @pytest.mark.parametrize("major_minor", _CAPABILITIES, ids=lambda c: f"sm{c[0]}{c[1]}")
-def test_only_sm100_and_sm103_launch_many_tensors_at_once(capability, major_minor):
+def test_supported_capabilities_launch_many_tensors_at_once(capability, major_minor):
     capability(major_minor)
-    expected = _MAX_TENSORS_PER_LAUNCH if major_minor in {(10, 0), (10, 3)} else 1
+    expected = _MAX_TENSORS_PER_LAUNCH if major_minor in {(9, 0), (10, 0), (10, 3)} else 1
     assert _tensors_per_launch(torch.device("cuda", 0)) == expected
+
+
+def test_multi_tensor_opt_out_is_read_after_capability_cache(monkeypatch, capability):
+    capability((9, 0))
+    for value, expected in (("1", 256), ("0", 1), ("1", 256)):
+        monkeypatch.setenv("HALO_ADAMW_BF16_MULTI_TENSOR", value)
+        assert _tensors_per_launch(torch.device("cuda", 0)) == expected
 
 
 @pytest.mark.parametrize(
     ("parameter", "major_minor", "named_step"),
     [
         (_CudaParameter, (10, 3), f"(SR, fused Triton step, up to {_MAX_TENSORS_PER_LAUNCH} per launch)"),
-        (_CudaParameter, (9, 0), "(SR, fused Triton step, up to 1 per launch)"),
+        (_CudaParameter, (9, 0), f"(SR, fused Triton step, up to {_MAX_TENSORS_PER_LAUNCH} per launch)"),
         (nn.Parameter, (10, 3), "(SR, eager step)"),
     ],
     ids=["sm103", "sm90", "off_cuda"],
@@ -407,13 +414,13 @@ def test_step_launches_full_chunks_from_each_steps_tensors(monkeypatch, capabili
 
         aligned = [id(p) for p, n in zip(params, sizes, strict=True) if n == 32]
         odd = [id(p) for p, n in zip(params, sizes, strict=True) if n == 33]
-        if major_minor == (10, 0):
+        if major_minor in _MULTI_TENSOR_LAUNCH_CAPABILITIES:
             cap = _MAX_TENSORS_PER_LAUNCH
             expected = [aligned[:cap], aligned[cap : 2 * cap], odd]
         else:
             expected = [[id(p)] for p, n in zip(params, sizes, strict=True) if n]
         assert [[id(update.param) for update in updates] for updates, _, _, _ in launches] == expected, step
-        width = _MAX_TENSORS_PER_LAUNCH if major_minor == (10, 0) else 1
+        width = _MAX_TENSORS_PER_LAUNCH if major_minor in _MULTI_TENSOR_LAUNCH_CAPABILITIES else 1
         assert {table_size for *_, table_size in launches} == {width}, "every launch searches the device's full table"
         assert all(
             launched is None if scale is None else torch.equal(launched, scale) for _, _, launched, _ in launches

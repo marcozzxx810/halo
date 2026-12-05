@@ -534,7 +534,7 @@ class DistributedTrainerMixin(
         """Everything that must follow the wrap, in order."""
         config = self.parallelism_config
         # FSDP2 replaces managed Parameter objects, so an id memoized pre-wrap names a dead object.
-        self._param_id_caches.clear()
+        self.invalidate_param_caches()
         self._install_grad_accum_window()
         self._install_ep_gradient_checkpointing()
         # The reference passes run under peft's disable_adapter(): it must drop the native expert adapters too,

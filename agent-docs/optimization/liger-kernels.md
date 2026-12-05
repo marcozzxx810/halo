@@ -154,6 +154,10 @@ original class forward. Installation is idempotent and does not change the class
 This post-load path is independent of Liger's fused-loss dispatch above.
 The [environment switches](../reference/configuration-reference.md#environment-variables)
 include a kill-switch checked at installation and on every wrapped forward.
+`HALO_SOFTCAP_ASYNC_DENOM` resolves the token denominator at head entry, before the backbone queues its work.
+The read still uses the original tensor value and Python float reciprocal, preserving its rounding and the
+non-positive denominator branch. Disabling it restores the late read. Direct kernel callers can use
+`resolve_softcap_denominator` before their own backbone; an unresolved tensor still follows the original path.
 
 ### Upstream-covered families the toolkit extends
 

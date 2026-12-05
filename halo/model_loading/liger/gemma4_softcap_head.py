@@ -10,7 +10,12 @@ from types import MethodType
 import torch
 import torch.nn as nn
 
-from halo.kernels.fused_softcap_ce import fused_softcap_causal_lm_loss, fused_softcap_ce_enabled
+from halo.env import env_flag
+from halo.kernels.fused_softcap_ce import (
+    fused_softcap_causal_lm_loss,
+    fused_softcap_ce_enabled,
+    resolve_softcap_denominator,
+)
 from halo.models.introspection.config_access import get_config_field
 from halo.runtime.ranks import is_global_main_process
 
@@ -111,6 +116,8 @@ def maybe_install_gemma4_softcap_head(model: nn.Module) -> bool:
             )
 
         num_items_in_batch = kwargs.pop("num_items_in_batch", None)
+        if env_flag("HALO_SOFTCAP_ASYNC_DENOM", True):
+            num_items_in_batch = resolve_softcap_denominator(labels, shift_labels, num_items_in_batch)
         kwargs.pop("shift_labels", None)
         model_kwargs = {
             "input_ids": input_ids,

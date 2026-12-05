@@ -171,6 +171,12 @@ cross-replica DP average to one post-backward sweep. Node-local `ep8×2` matched
 single-group `ep16` on two 8-GPU machines in a run before 1.2.0
 ([Verified topologies](multi-node.md#verified-topologies)).
 
+The sweep caches structural parameter membership after wrapping. The divide-only single-group path retains
+only the ordered expert list and reads each live `.grad` before the same per-tensor `div_`. Model or FSDP-wrap
+changes and trainability changes invalidate membership. `invalidate_param_caches()` also clears it after
+parameter replacement in place; the trainer calls this after wrapping. `HALO_GRAD_SWEEP_CACHE=0` restores
+per-step classification. The exactly-once step marker applies to both paths.
+
 That sweep covers every shape holding more than one EP group, the single-node ones (`ep2`,
 `ep2+tp2`) included. Mechanism:
 [Multi-Node → deferred cross-replica sync](multi-node.md#deferred-cross-replica-sync).

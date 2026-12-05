@@ -24,6 +24,8 @@ _KNOBS_AT_DEFAULT = {
     "HALO_DEEPEP_NUM_QPS": "0",
     "HALO_DEEPEP_GIN_MAX_TOKENS_PER_RANK": "8192",
     "HALO_GRAD_BUCKET_MB": "256",
+    "HALO_FSDP_LAYERS_PER_UNIT": "2",
+    "HALO_FSDP_FORWARD_PREFETCH": "0",
     "DIST_NCCL_TIMEOUT_MINUTES": "30",
     "DIST_STORE_TIMEOUT_HOURS": "4",
     "DIST_FS_PROBE_TIMEOUT_SECONDS": "60",
@@ -96,6 +98,23 @@ def test_a_real_difference_still_differs(monkeypatch):
 
     bucket = _settings_with(monkeypatch, {"HALO_GRAD_BUCKET_MB": "128"})
     assert bucket != default, "divergent bucket sizes desync the deferred sweep's chunk boundaries"
+
+
+def test_fsdp_unit_and_prefetch_settings_are_compared(monkeypatch):
+    default = _settings_with(monkeypatch, {})
+    for width in ("4", "6"):
+        assert _settings_with(monkeypatch, {"HALO_FSDP_LAYERS_PER_UNIT": width}) != default
+    assert _settings_with(monkeypatch, {"HALO_FSDP_FORWARD_PREFETCH": "1"}) != default
+
+
+def test_invalid_fsdp_width_participates_in_agreement_before_rejection(monkeypatch):
+    settings = _settings_with(monkeypatch, {"HALO_FSDP_LAYERS_PER_UNIT": "bad"})
+    assert settings["HALO_FSDP_LAYERS_PER_UNIT"] == "bad"
+    calls = []
+    monkeypatch.setattr(rank_uniform_env, "reject_divergent_settings", lambda *args: calls.append(args))
+    with pytest.raises(ValueError, match="must be 2, 4, or 6"):
+        rank_uniform_env.agree_rank_uniform_env()
+    assert len(calls) == 1
 
 
 @pytest.mark.parametrize("knob", ["HALO_DEEPEP_NUM_SMS", "HALO_DEEPEP_NUM_QPS"])
