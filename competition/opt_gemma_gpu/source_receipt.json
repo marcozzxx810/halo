@@ -1,25 +1,41 @@
 {
+  "schema": "opt_gemma_gpu_source_receipt_v4",
   "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
-  "modules": [
-    {
-      "source": "gemma4_gpu_opt/wide_head_attention.py",
-      "source_sha256": "7c382a47c2d896a6f6b37a9a72d71a8b32701ccb6c1e0bc363563170ab3a2456",
-      "installed": "halo/kernels/wide_head_attention.py",
-      "installed_sha256": "04faa915af2de1c1dd3d79a32286a9dbd941f215f28bde5ff6fadf562be0d70f"
+  "previous_private_head": "883e81eb7e6bb609b8e36b608cef150cc148b116",
+  "measured_code_commit": "2a4d82189fad26429b7e747cd33e208c470f5d0a",
+  "measured_commit_preserved_verbatim": true,
+  "packaging_scope": "Commit 6 changes competition/ only; measured code is unchanged.",
+  "inputs": {
+    "gpu_opt_v4/opt_gemma_gpu_v4.bundle": {
+      "sha256": "800f15c8ef7e1e2b8cc3505305d33ed08b819ff328268f8ee9f02d2898e96209",
+      "bytes": 75870308
     },
-    {
-      "source": "gemma4_gpu_opt/fused_softcap_ce.py",
-      "source_sha256": "b8e6bad670103baf4a1e155776de02cbdbd79c47e4f1c871b53303a57b854fbd",
-      "installed": "halo/kernels/fused_softcap_ce.py",
-      "installed_sha256": "fe77e64ffff12aed7f5bd21118a84824ce5c583a8eefa93f25cc7cf4239c3906"
+    "gpu_opt_v4/V4_IMPL_REPORT.md": {
+      "sha256": "e95e18f88ef356f906a88deee8234adeb7405a706992be98bd318989317b5cba",
+      "bytes": 16962
     },
-    {
-      "source": "gemma4_gpu_opt/gemma4_softcap_head.py",
-      "source_sha256": "075f4bbdf0573cafdc0ab6f4b9aa9dafa52ed0d2d4f4de8409aa6c4ea9b91fcd",
-      "installed": "halo/model_loading/liger/gemma4_softcap_head.py",
-      "installed_sha256": "5fbec7dd746ea68fb85df45ee46f7aea1b2aece1b32a54378d42fd89b68d8bf5"
+    "gpu_opt_v4/official_v4_results/report.txt": {
+      "sha256": "d6bb7fc3fd39e75550bbad65dd618a833faf5ba34eb4f8c0a3390b8b23a3e0ef",
+      "bytes": 5895
+    },
+    "gpu_opt_v4/official_v4_results/result.json": {
+      "sha256": "58c7dc04f831f65c9c478cd8c04ae5752aa5ec63a007ba6451a2ccb74e2b24b9",
+      "bytes": 46357
+    },
+    "gpu_opt_v4/official_v4_results/official_v4_summary.json": {
+      "sha256": "ac6661ec00559809037d677304b667697be731fe28eca65df3db376d27189535",
+      "bytes": 61408
+    },
+    "private_branch_push_v4_l20y/validate_submission_v2.py": {
+      "sha256": "8f4178f9ed1d11f192b65382b63f914be6f8cb8513abfea9f28d3bf151a11174",
+      "bytes": 21197
+    },
+    "private_branch_push_v4_l20y/evidence/official_submission.yaml": {
+      "sha256": "6358d576aeedb607302692115165a0fcdeb23469b1e5cb8fecfe9020dac1b05b",
+      "bytes": 12198
     }
-  ],
-  "changes": "Optional Triton imports and guarded JIT definitions, wide-head absent-Triton rejection, formatting/lint-only cleanup; supplied CUDA algorithms unchanged.",
+  },
+  "receipt_copy_policy": "report.txt and result.json copied byte-for-byte; validation JSON condenses the official summary and labels arithmetic derived from result.json.",
+  "historical_receipts_commit": "883e81eb7e6bb609b8e36b608cef150cc148b116",
   "formal_eligible": false
 }

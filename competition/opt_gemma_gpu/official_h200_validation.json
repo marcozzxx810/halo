@@ -1,10 +1,9 @@
 {
-  "schema": "opt_gemma_gpu_official_h200_validation_v1",
+  "schema": "opt_gemma_gpu_official_h200_validation_v4",
   "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
-  "measured_code_commit": "9cfd727a2f719a54292031dbe40524033796ef07",
+  "measured_code_commit": "2a4d82189fad26429b7e747cd33e208c470f5d0a",
   "row": "gemma4-26b-a4b-sft-ep2",
   "config": "scripts/benchmarks/reference/configs/gemma4-26b-a4b-sft-ep2.yaml",
-  "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
   "gpu_name": "NVIDIA H200",
   "world_size": 2,
   "nvidia_smi": [
@@ -22,7 +21,6 @@
     "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
   },
   "kit_modified": false,
-  "head_modified": false,
   "head_changed_during_run": false,
   "points_complete": true,
   "points_missing": [],
@@ -30,17 +28,18 @@
   "repeats": 3,
   "steps": 25,
   "seed": 42,
-  "wall_seconds": 5335.5,
-  "launch_seconds": 6208.3,
+  "wall_seconds": 4327.4,
+  "launch_seconds": 5064.2,
   "launches": 65,
   "verdict": {
-    "gain": 1.2543840478199546,
+    "gain": 1.2516518842060755,
     "points_measured": 5,
-    "points_outside_noise": 1,
+    "points_outside_noise": 3,
     "points_fit_on_head_only": [],
     "failed": [],
     "pass": true
   },
+  "head_modified": false,
   "rc_gate": 0,
   "gate_failures": [],
   "rc_run": 0,
@@ -55,7 +54,7 @@
     "ruff_format": {
       "rc": 0,
       "tail": [
-        "7 files already formatted"
+        "24 files already formatted"
       ]
     },
     "docs_links": {
@@ -63,35 +62,20 @@
       "tail": [
         "OK: every relative link, anchor and code reference resolves"
       ]
-    },
-    "hosted_stdlib": {
-      "rc": 0,
-      "tail": [
-        "Running 5 items in this shard",
-        "..uuuuuuuuuuuuuu...                                                      [100%]",
-        "5 passed, 14 subtests passed in 1.67s"
-      ]
-    },
-    "new_cpu_tests": {
-      "rc": 0,
-      "summary": "42 passed, 3 warnings in 14.67s"
-    },
-    "gpu_sdpa_flex_sliding": {
-      "rc": 1,
-      "summary": "19 passed, 18 warnings, 2 errors in 84.03s (0:01:24)",
-      "upstream_fixture_errors": [
-        "tests/gpu/kernels/test_sdpa_flex_sliding.py::test_flex_sliding_wiring_matches_sdpa",
-        "tests/gpu/kernels/test_sdpa_flex_sliding.py::test_a_non_gemma_sliding_model_matches_sdpa"
-      ]
     }
   },
-  "environment_notes": [
-    "Executed in official public.ecr.aws/whitecircle/halo:hopper-1.3.0 on 2x NVIDIA H200 (143771 MiB each, driver 620.70.06, SM90).",
-    "Set net.ipv4.ip_local_port_range='32768 60999' before compare.py to satisfy tests/common/ports.py.",
-    "Model weights and reference datasets were pre-cached on persistent volume; wall_seconds (5335.5 s / 88.9 min) measures the full compare.py run warm-cache wall time."
-  ],
+  "derived": {
+    "raw_five_point_geomean": 1.273015408057064,
+    "formula": "exp(mean(log(head_rate / base_rate))) over the five unique points both sides fit",
+    "points_faster_than_base": 5,
+    "throughput_regressions": 0,
+    "all_seven_checks_pass_each_fitting_point": true,
+    "optimizer_update_record_pass_each_fitting_point": true
+  },
   "artifact_sha256": {
-    "official_h200_report.txt": "c35e5d6263007504e171efc8c138aca01ddc29d28d001acc103870e77f67a5f9",
-    "official_h200_result.json": "4c0d254d618c170236842c14e79abf55d92339ef7e05fa40e808541a018501bf"
-  }
+    "official_h200_report.txt": "d6bb7fc3fd39e75550bbad65dd618a833faf5ba34eb4f8c0a3390b8b23a3e0ef",
+    "official_h200_result.json": "58c7dc04f831f65c9c478cd8c04ae5752aa5ec63a007ba6451a2ccb74e2b24b9"
+  },
+  "source_summary_sha256": "ac6661ec00559809037d677304b667697be731fe28eca65df3db376d27189535",
+  "scope": "Condensed from the supplied official_v4_summary.json and result.json; packaging launched no GPU jobs."
 }

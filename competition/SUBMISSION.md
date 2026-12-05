@@ -1,65 +1,47 @@
 # Submission
 
 Track: `opt-gemma`; category: `sft-step-time`; Team lead: @marcozzxx810.
-Target model: `google/gemma-4-26B-A4B-it`; reference row: `gemma4-26b-a4b-sft-ep2`.
-Private branch: `opt-gemma-gpu` (measured code commit `9cfd727a2f719a54292031dbe40524033796ef07`);
-public final branch pending. This independent GPU branch starts at `db5cca3f`; the separate
-`opt-gemma` CPU branch remains unchanged at `3e7c7367`.
+The target is `google/gemma-4-26B-A4B-it` on row `gemma4-26b-a4b-sft-ep2`.
+The private branch is `opt-gemma-gpu`; the public final branch is pending.
+The measured V4 code commit is `2a4d82189fad26429b7e747cd33e208c470f5d0a` and the base is `db5cca3f2f529557a50dc9c76d116469dfbbdb32`.
 
-## Method and official 2x H200 result
+## Method and measured result
 
-Gemma 4 SFT training combines three targeted Hopper optimizations with exact loss parity:
+V4 builds on V3's batched Gemma 4 MoE, wide-head attention and softcap cross-entropy.
+SM90 multi-tensor `AdamWBF16` uses reusable pinned staging slabs. A cached expert gradient
+sweep, early softcap CE denominator resolution and coalesced sliding-mask metadata remove
+repeated host work while retaining the numerical operations. FA3 sliding remains opt-in;
+the default FSDP unit has two layers and explicit forward prefetch remains off.
 
-1. **Chunked in-place bf16 softcap cross-entropy** (`halo/kernels/fused_softcap_ce.py`, wired via
-   `halo/model_loading/liger/gemma4_softcap_head.py`): fuses softcap `30.0` log-softmax + CE backward
-   in-place over `V=262,144` vocabulary in 2,048-token chunks with in-place bf16 `torch.addmm`
-   weight-gradient accumulation, avoiding the multi-GiB fp32 logits and `dw` peaks that trigger
-   CUDA allocator thrashing near VRAM capacity.
-2. **Hopper SM90 wide-head causal attention (`D=512`)** (`halo/kernels/wide_head_attention.py`,
-   wired via `halo/models/attention/sdpa_flex_sliding.py`): TMA + fused K/V gradients for shared
-   K/V heads and split-D native-GQA Triton kernels for distinct K/V heads past the matmul budget,
-   plus cached `triu` causal mask and in-place `masked_fill_` for shorter global attention.
-3. **Exact Gemma 4 MoE loss-parity guard**: `HALO_FA3_SLIDING` defaults to `False` (opt-in) so
-   sliding-window layers retain stock FlexAttention reduction order and satisfy all comparator
-   `step1_loss`, `loss_band`, and `loss_mean` gates across every repeat.
+The supplied official run on 2× NVIDIA H200 reports `1.2517× (+25.17%)` judged gain,
+from `4722.3` to `5910.7 tokens/s/GPU`. The raw geomean over five fitting points is
+`1.2730×`. All five fitting points are faster than base, with zero throughput regressions;
+three points are outside noise and the other two count as `1.0` in the judged gain.
+All seven comparator checks pass across three repeats, with matching `627/627` optimizer
+update records. Sequences 8k, 16k and 32k do not fit on either side.
 
-Unmodified official `scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-sft-ep2 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32 --repeats 3`
-on **2x NVIDIA H200** in `public.ecr.aws/whitecircle/halo:hopper-1.3.0` (`rc_run=0`, `rc_report=0`,
-`kit_modified=false`, `head_changed_during_run=false`, wall time `5,335.5 s` / `88.9 min`):
+The full comparator took `4327.4` seconds, recorded as `72.1` minutes in the manifest.
+It reports an unchanged benchmark kit and an unchanged measured checkout. These are
+aggregate V4-versus-base measurements; they do not isolate V4's gain over V3.
 
-- **Overall geometric-mean gain:** **`1.2544x (+25.44%)`** — **`3,949.9 -> 4,954.7 tokens/s/GPU`**
-- **`seq 1k, batch 6` (max batch):** **`2,471.7 -> 7,676.3 tokens/s/GPU` (`3.106x / +210.6%`)**,
-  peak allocated VRAM **`135.4 -> 125.9 GiB` (`-9.5 GiB`)**
-- **`seq 1k b1`, `seq 2k b1/b2`, `seq 4k b1`:** within noise (counted as `1.000x`), saving
-  `1.3..5.4 GiB` peak VRAM; `seq 8k/16k/32k` do not fit on base or head.
-- **All 7 official checks PASS on every repeat:** `finite_loss`, `batch_digests`, `order`, `data`,
-  `step1_loss`, `loss_band`, `loss_mean` (`627/627` optimizer steps matched).
+## Reproduction and receipts
 
-See the [qualification and official H200 summary](opt_gemma_gpu/QUALIFICATION.md), verbatim
-[official H200 report](opt_gemma_gpu/official_h200_report.txt),
-[official H200 result JSON](opt_gemma_gpu/official_h200_result.json), and
-[container validation receipt](opt_gemma_gpu/official_h200_validation.json).
-
-## Reproduction and remaining publication gates
-
-Official command:
 `python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-sft-ep2 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32 --repeats 3`
-inside `public.ecr.aws/whitecircle/halo:hopper-1.3.0` on 2x NVIDIA H200 (with
-`sysctl -w net.ipv4.ip_local_port_range="32768 60999"` in container environments that restrict
-ephemeral ports). Code commit `9cfd727a` passed `ruff check`, `ruff format --check`, docs link
-checks, `tests/cpu/conventions/test_hosted_conventions_are_stdlib.py` (5 passed), new CPU unit
-tests (`42 passed, 0 failed`), and `tests/gpu/kernels/test_sdpa_flex_sliding.py` (`19 passed,
-0 failed`, same 2 upstream missing-fixture setup errors as stock).
 
-Remaining gates before formal submission: public writeup URL (`writeup`), public fork creation via
-`competition/setup.sh`, and explicit owner authorization before setting `final_review: true`.
-`final_review: false` and `formal_eligible: false` remain unchanged on this private branch.
+The [qualification](opt_gemma_gpu/QUALIFICATION.md) links the verbatim
+[report](opt_gemma_gpu/official_h200_report.txt), complete
+[result JSON](opt_gemma_gpu/official_h200_result.json), condensed
+[validation receipt](opt_gemma_gpu/official_h200_validation.json), and
+[source hashes](opt_gemma_gpu/source_receipt.json).
 
-## Reused work and limits
+## Reused work and remaining gates
 
-The manifest lists Halo, Gemma 4, Triton, and the Liger / Cut Cross-Entropy references.
-Agents: Antigravity / gemini-4-neon and T3 Code / Codex / gpt-6-astra. Best-use tracks: none.
-Warm-cache `compare.py run` wall time was `88.9 min`; no Blackwell validation was run.
+The manifest credits Halo, Gemma 4, Triton, Liger Kernel and Cut Cross-Entropy.
+It records Antigravity / gemini-4-neon and T3 Code / Codex / gpt-6-astra as agents.
+The supplied V4 summary records passing ruff and docs-link checks; it contains no
+separate GPU unit-test receipt. Prior qualification receipts remain in Git history.
+`final_review: false` and `writeup: ""` remain pending owner authorization and a public
+Hugging Face Space writeup URL. The public fork and final branch are also pending.
 
 ## Acknowledgment
 
