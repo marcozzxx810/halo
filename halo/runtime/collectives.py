@@ -9,7 +9,7 @@ from typing import Any, TypeVar
 import torch
 import torch.distributed as dist
 
-from halo.env import nccl_timeout
+from halo.env import env_flag, nccl_timeout
 from halo.hardware import current_device
 from halo.runtime.ranks import has_process_group, is_multi_rank_run
 
@@ -19,6 +19,34 @@ _NCCL_UNSUPPORTED_DTYPES = (torch.int16, torch.uint16)
 _GATHER_WINDOW_BYTES = 64 * 1024 * 1024
 
 _Combined = TypeVar("_Combined")
+_world_cpu_group_cache: dict[int, dist.ProcessGroup | None] = {}
+
+
+def cpu_control_group(group: dist.ProcessGroup | None = None) -> dist.ProcessGroup | None:
+    """Cached world-spanning Gloo group for CPU-resident control-plane collectives, avoiding CUDA stream syncs.
+
+    Returns ``None`` when disabled (``HALO_CPU_CONTROL_COLLECTIVES=0``), on single-rank runs, for sub-world groups
+    (so ranks never diverge entering ``dist.new_group``), or when Gloo cannot initialize; callers then keep their
+    original process group.
+    """
+    if not env_flag("HALO_CPU_CONTROL_COLLECTIVES", True) or not is_multi_rank_run():
+        return None
+    world = dist.get_world_size()
+    if group is not None and dist.get_world_size(group) != world:
+        return None
+    default_pg = dist.distributed_c10d._get_default_group()
+    if dist.get_backend(default_pg).lower() == dist.Backend.GLOO:
+        return default_pg
+    world_key = id(default_pg)
+    if world_key in _world_cpu_group_cache:
+        return _world_cpu_group_cache[world_key]
+    _world_cpu_group_cache.clear()
+    try:
+        gloo_pg = dist.new_group(ranks=list(range(world)), backend="gloo")
+    except Exception:
+        gloo_pg = None
+    _world_cpu_group_cache[world_key] = gloo_pg
+    return gloo_pg
 
 
 def collective_device(group: dist.ProcessGroup | None = None) -> torch.device:

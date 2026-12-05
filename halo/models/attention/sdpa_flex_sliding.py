@@ -509,11 +509,16 @@ def _flex_serves(
     """Whether FlexAttention takes a masked call: more queries than the window and one tile (a single-tile row gives
     the block mask size-1 dims, which Dynamo specializes on), and the heads, widths and scaling of the call the warm-up
     compiles for the module, so no call compiles mid-run."""
+    batched_window = query.shape[0] > 1 and env_flag("HALO_BATCHED_FLEX_SLIDING", True)
+    min_q = max(window or 0, _TILE)
+    long_enough = (
+        (query.shape[-2] >= min_q and query.shape[-2] > _TILE) if batched_window else (query.shape[-2] > min_q)
+    )
     if not (
         attention_mask is not None
         and attention_mask.shape == (query.shape[0], 1, query.shape[-2], key.shape[-2])
         and _flex_widths(query.shape[-1], value.shape[-1])
-        and query.shape[-2] > max(window or 0, _TILE)
+        and long_enough
     ):
         return False
     call = _flex_call(module)

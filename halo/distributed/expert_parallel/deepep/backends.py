@@ -33,6 +33,7 @@ from halo.distributed.expert_parallel.deepep.settings import (
     EP_CAPACITY_DEDUP,
 )
 from halo.log import warn_once
+from halo.runtime.collectives import cpu_control_group
 from halo.runtime.consensus import rank_consensus
 from halo.runtime.ranks import get_local_world_size, has_process_group, is_global_main_process
 
@@ -323,8 +324,13 @@ class _ElasticBackend(DeepEPBackend):
                     f"HALO_EP_CAPACITY_DEDUP=0 to size every layer with its own all-reduce."
                 )
             return cached
-        cap = torch.tensor([num_tokens], device="cuda", dtype=torch.int64)
-        dist.all_reduce(cap, op=dist.ReduceOp.MAX, group=d.dispatch_group)
+        cpu_group = cpu_control_group(d.dispatch_group)
+        if cpu_group is not None:
+            cap = torch.tensor([num_tokens], device="cpu", dtype=torch.int64)
+            dist.all_reduce(cap, op=dist.ReduceOp.MAX, group=cpu_group)
+        else:
+            cap = torch.tensor([num_tokens], device="cuda", dtype=torch.int64)
+            dist.all_reduce(cap, op=dist.ReduceOp.MAX, group=d.dispatch_group)
         needed = ep_dispatch_capacity(int(cap.item()))
         if EP_CAPACITY_DEDUP:
             capacity_scope.store(d.dispatch_group, gid, num_topk, needed)

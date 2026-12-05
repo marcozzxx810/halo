@@ -116,7 +116,7 @@ def maybe_install_gemma4_softcap_head(model: nn.Module) -> bool:
             )
 
         num_items_in_batch = kwargs.pop("num_items_in_batch", None)
-        if env_flag("HALO_SOFTCAP_ASYNC_DENOM", True):
+        if not env_flag("HALO_SOFTCAP_DEVICE_DENOM", True) and env_flag("HALO_SOFTCAP_ASYNC_DENOM", True):
             num_items_in_batch = resolve_softcap_denominator(labels, shift_labels, num_items_in_batch)
         kwargs.pop("shift_labels", None)
         model_kwargs = {
