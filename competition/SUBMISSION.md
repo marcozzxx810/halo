@@ -3,47 +3,49 @@
 Track: `opt-gemma`; category: `sft-step-time`; Team lead: @marcozzxx810.
 Model: `google/gemma-4-26B-A4B-it`; row: `gemma4-26b-a4b-sft-ep2`.
 The private branch is `opt-gemma-gpu`; the public final branch is pending.
-Measured V5 commit: `e7df53350a12ba004637204e458dad3fa6d939e2`; base: `db5cca3f2f529557a50dc9c76d116469dfbbdb32`.
+Measured V6 commit: `0d978a265acb3d25ecfdd8de9d5efce1201d5fa7`; base: `db5cca3f2f529557a50dc9c76d116469dfbbdb32`.
 
 ## Method and result
 
 V3 introduced batched Gemma 4 MoE, wide-head attention and softcap cross-entropy.
-V4 added staged SM90 multi-tensor AdamWBF16, cached gradient membership and mask metadata.
-V5 adds deferred expert gradient division, cached optimizer launch tables, an SM90 register
-policy and batched FlexAttention. Separate official runs against base report judged gains
-of `1.2544×` for V3, `1.2517×` for V4 and `1.3246×` for V5, with `1/5`, `3/5` and `4/5`
-fitting points outside noise respectively. These runs do not isolate each version's added gain.
+V4 added staged SM90 AdamWBF16, cached gradient membership, early denominator resolution
+and mask metadata. V5 added deferred expert gradient division, cached optimizer launch
+tables, an SM90 register policy and batched FlexAttention. V6 uses CPU/Gloo for world
+control-plane collectives with `HALO_CPU_CONTROL_COLLECTIVES`, and a device-resident
+softcap reciprocal denominator with `HALO_SOFTCAP_DEVICE_DENOM`. It enables batched
+short-sequence FlexAttention at `S >= sliding_window` for `B > 1` and `S > 128`.
 
-The supplied V5 run on 2× NVIDIA H200 reports `1.3246× / +32.46%` judged gain,
-from `4777.4` to `6328.1 tokens/s/GPU`, and a `1.3415×` raw five-point geomean.
-All five fitting points are faster than base, with `0` regressions; `4/5` are outside noise.
-All seven comparator checks PASS across three repeats, with matching `627/627` optimizer
-update records. Stage 1 verifies `201/201` CPU tests and SM90 bitwise GPU parity.
-The broader FlexAttention suite records 20 passes and two setup errors in the preserved receipt.
-Sequences 8k, 16k and 32k do not fit on either side. The full comparator took `4061.2` seconds,
-recorded as `67.7` minutes; the benchmark kit and measured checkout remained unchanged.
+The supplied official V6 run on 2× NVIDIA H200 reports `1.4580× / +45.80%`, from
+`4922.5` to `7176.9 tokens/s/GPU`; all `5/5` fitting points exceed noise and none regresses.
+All seven comparator checks pass across three repeats, with `627/627` optimizer update
+records. Sequences 8k, 16k and 32k do not fit on either side. The full comparator took
+`4062.2` seconds (`67.7` minutes). Separate base comparisons report V3 `1.2544×`,
+V4 `1.2517×`, V5 `1.3246×` and V6 `1.4580×`; these do not isolate incremental gains.
 
 ## Best-use tracks
 
-Best-use tracks: **Modal** (`modal`). Modal hosted CPU-16 preparation qualification and
-2× H200 verification using pinned bundles, persistent Volume v2 assets and staged parity gates.
-V5 app `ap-10meCnAIRjZXiofQPaThZ3` produced the supplied terminal receipts.
-Robotics PPU training did NOT run on Modal. Public demo and video URLs remain empty.
+Best-use tracks: Modal (`modal`). Modal hosted CPU-16 preparation and 2× H200 verification
+with pinned bundles, Volume v2 persistence and parity gates. V6 app
+`ap-i6Hi5yhnQByUOKjox0DQKG` produced the supplied receipts. The frozen account snapshot
+at 2026-12-05 20:55 CST reports `$174.73` metered and `$0.00` billed after credits and
+allowances; those are account totals. Robotics PPU training did not run on Modal.
 
 ## Reproduction and receipts
 
 `python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-sft-ep2 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32 --repeats 3`
 
-The [qualification](opt_gemma_gpu/QUALIFICATION.md) links the verbatim report, result,
-full official summary, Stage 1 parity receipt and source hashes. The inherited full-sweep
-command still needs a verified clean single-point judge command within the 30-minute budget.
+The [qualification](opt_gemma_gpu/QUALIFICATION.md) links the official report, result,
+full summary, extracted validation record and hashes. The non-`competition/` tree is
+byte-identical to the measured V6 commit. The merge preserves V5 code `e7df5335` and
+fallback package `84854952` in ancestry. The full-sweep command still needs a verified
+clean, anonymous single-point judge rerun within the 30-minute budget.
 
 ## Reused work and remaining gates
 
 The manifest credits Halo, Gemma 4, Triton, Liger Kernel and Cut Cross-Entropy, and records
 Antigravity / gemini-4-neon and T3 Code / Codex / gpt-6-astra as agents.
-`final_review: false` and `writeup: ""` remain pending a public writeup and owner authorization.
-The public fork, partner URL and clean anonymous reproduction remain pending.
+`final_review: false` remains. The public fork, writeup, partner demo URL, optional video
+and final owner authorization are pending. Packaging launched zero GPU jobs.
 
 ## Acknowledgment
 

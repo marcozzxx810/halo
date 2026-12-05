@@ -1,5 +1,14 @@
 {
-  "head_sha": "e7df53350a12ba004637204e458dad3fa6d939e2",
+  "schema": "opt_gemma_gpu_v6_stage1_extract",
+  "provenance": "Extracted from official_v6_summary.json; V6 supplied no separate Stage 1 file. All validations below are copied as JSON values without modification.",
+  "source_filename": "official_v6_summary.json",
+  "source_sha256": "52346665b5806d4dfab809dea92c524b22d8564054fd68287625325cefe26443",
+  "base_sha": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "head_sha": "0d978a265acb3d25ecfdd8de9d5efce1201d5fa7",
+  "nvidia_smi": [
+    "0, NVIDIA H200, 143771 MiB, 620.70.06, 9.0",
+    "1, NVIDIA H200, 143771 MiB, 620.70.06, 9.0"
+  ],
   "validations": {
     "ruff_check": {
       "rc": 0,
@@ -10,7 +19,7 @@
     "ruff_format": {
       "rc": 0,
       "tail": [
-        "31 files already formatted"
+        "36 files already formatted"
       ]
     },
     "docs_links": {
@@ -19,65 +28,56 @@
         "OK: every relative link, anchor and code reference resolves"
       ]
     },
-    "cpu_v5_and_related": {
+    "pytest_cpu_v6": {
       "rc": 0,
       "tail": [
+        "Running 134 items in this shard",
+        "........................................................................ [ 53%]",
+        "...........................................uuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 86%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuu [ 87%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu...uuuuuuu [ 89%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 89%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..uuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 91%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.....uuuuuuuuu [ 94%]",
         "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
         "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
-        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..........uuuuu [ 99%]",
-        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 99%]",
-        "uuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 99%]",
-        "uuuuuuuuuu..                                                             [100%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 94%]",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu........                                [100%]",
         "=============================== warnings summary ===============================",
-        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1",
-        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1: DeprecationWarning: Importing from torchao.dtypes.uintx.dyn_int8_act_int4_wei_cpu_layout is deprecated. Please use 'from torchao.prototype.dtypes import Int8DynamicActInt4WeightCPULayout' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.",
-        "    from .dyn_int8_act_int4_wei_cpu_layout import (",
-        "",
-        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22",
-        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22: DeprecationWarning: Importing from torchao.dtypes.uintx.uintx_layout is deprecated. Please use 'from torchao.prototype.dtypes import UintxLayout, UintxTensor' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.",
-        "    from .uintx_layout import (",
-        "",
-        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23",
-        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details. ",
-        "    from .uintx.block_sparse_layout import BlockSparseLayout",
-        "",
-        "../../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings",
+        "tests/cpu/models/test_flex_sliding_batched_v5.py: 14 warnings",
         "  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.",
         "    warnings.warn(",
         "",
         "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
-        "201 passed, 17 warnings, 1107 subtests passed in 46.86s"
+        "134 passed, 14 warnings, 1059 subtests passed in 15.26s"
       ]
     },
-    "gpu_adamw_v5_parity": {
+    "gpu_gloo_control_2rank": {
       "rc": 0,
       "tail": [
-        "[Rank 0]   PASS: sm90_v5_bitwise",
-        "[Rank 0] ",
-        "--- checks ---",
-        "[Rank 0]   sm90_v5_bitwise: PASS",
-        "[Rank 0] ",
-        "RESULT: PASS",
-        "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"sm90_v5_bitwise\": true}, \"metrics\": {}}"
+        "GLOO_SMOKE_OK rank=0",
+        "GLOO_SMOKE_OK rank=1"
       ]
     },
-    "gpu_adamw_sm90_parity": {
+    "gpu_softcap_ce_parity": {
       "rc": 0,
       "tail": [
-        "[Rank 0]   PASS: bitwise_multi_and_staging",
-        "[Rank 0]   PASS: noncontiguous_rejected",
-        "[Rank 0] ",
-        "--- checks ---",
-        "[Rank 0]   bitwise_multi_and_staging: PASS",
-        "[Rank 0]   noncontiguous_rejected: PASS",
-        "[Rank 0] ",
-        "RESULT: PASS",
-        "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"bitwise_multi_and_staging\": true, \"noncontiguous_rejected\": true}, \"metrics\": {}}"
-      ]
-    },
-    "gpu_softcap_denom_parity": {
-      "rc": 0,
-      "tail": [
+        "NCCL version 2.31.2+cuda13.3",
+        "",
+        "[2026-12-05 10:18:56] modal:269:269 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):52 NCCL WARN NET/OFI GIN only supports RDMA transport protocol.",
+        "",
+        "[2026-12-05 10:18:56] modal:269:269 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):45 NCCL WARN NET/OFI gin: OFI NET plugin has not been initialized. GIN requires the OFI NET plugin to be active.",
+        "",
+        "[2026-12-05 10:18:56] modal:269:269 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):52 NCCL WARN NET/OFI GIN only supports RDMA transport protocol.",
+        "12/05/2026 10:18:56 - INFO - halo.runtime.process_group - World process group already has a >= timeout (0:30:00); not shortening to 0:30:00.",
+        "12/05/2026 10:18:56 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).",
+        "12/05/2026 10:18:56 - INFO - halo.runtime.process_group - Initialized distributed: backend=nccl timeout=0:30:00 world_size=1",
         "[Rank 0]   PASS: early_late_exact",
         "[Rank 0] ",
         "--- checks ---",
@@ -87,96 +87,59 @@
         "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"early_late_exact\": true}, \"metrics\": {}}"
       ]
     },
-    "gpu_adamw_fused_2gpu": {
+    "gpu_sdpa_flex_sliding": {
       "rc": 0,
       "tail": [
-        "[Rank 0]   PASS: fused_kernel_matches_per_parameter_kernel",
-        "[Rank 0]   PASS: step_matches_per_parameter_optimizer",
-        "[Rank 0]   PASS: fsdp2_shards_match",
-        "[Rank 0]   PASS: resumed_state_matches",
-        "[Rank 0]   PASS: device_skip_is_exact",
-        "[Rank 0]   PASS: scale_shapes_match",
-        "[Rank 0]   PASS: fused_scale_steps_run_back_to_back",
-        "[Rank 0] ",
-        "--- metrics ---",
-        "  tokens/s/GPU      : None",
-        "  cluster tokens/s  : None",
-        "  peak mem (GiB)    : None",
-        "  avg step time (s) : None",
-        "[Rank 0] ",
-        "--- checks ---",
-        "[Rank 0]   fused_kernel_matches_per_parameter_kernel: PASS",
-        "[Rank 0]   step_matches_per_parameter_optimizer: PASS",
-        "[Rank 0]   fsdp2_shards_match: PASS",
-        "[Rank 0]   resumed_state_matches: PASS",
-        "[Rank 0]   device_skip_is_exact: PASS",
-        "[Rank 0]   scale_shapes_match: PASS",
-        "[Rank 0]   fused_scale_steps_run_back_to_back: PASS",
+        "[Rank 0]   compiled_flex_kernel_matches_fp64_reference: PASS",
+        "[Rank 0]   tuned_tiles_match_sdpa_at_gemma4_shapes: PASS",
+        "[Rank 0]   bf16_model_error_is_within_the_sdpa_noise_floor: PASS",
+        "[Rank 0]   global_layers_leave_matmul_past_the_budget: PASS",
+        "[Rank 0]   global_logits_stay_fp32_at_gemma4_scale: PASS",
+        "[Rank 0]   global_matmul_saves_the_budgeted_bytes: PASS",
+        "[Rank 0]   global_layers_without_a_mask_attend_as_sdpa: PASS",
+        "[Rank 0]   global_score_gemm_follows_autocast: PASS",
+        "[Rank 0]   bidirectional_modules_keep_sdpa: PASS",
+        "[Rank 0]   block_masks_live_and_die_with_their_mask: PASS",
+        "[Rank 0]   building_block_masks_holds_no_copy_of_the_mask: PASS",
+        "[Rank 0]   a_mask_with_a_non_contiguous_row_keeps_sdpa: PASS",
+        "[Rank 0]   a_non_gemma_sliding_model_matches_sdpa[[100, 7, 45]]: PASS",
+        "[Rank 0]   a_non_gemma_sliding_model_matches_sdpa[[150]]: PASS",
+        "[Rank 0]   a_call_carrying_attention_sinks_keeps_sdpa: PASS",
+        "[Rank 0]   the_resolver_picks_sliding_and_wide_head_models: PASS",
+        "[Rank 0]   one_warmup_serves_every_later_call: PASS",
+        "[Rank 0]   identical_rows_bitwise_batched: PASS",
+        "[Rank 0]   a_warmed_gemma4_model_runs_without_compiling: PASS",
+        "[Rank 0]   fp32_parameters_under_autocast_run_the_warmed_graphs: PASS",
+        "[Rank 0]   full_determinism_after_the_warmup_is_refused: PASS",
+        "[Rank 0]   rows_past_46k_tokens_match_sdpa: PASS",
         "[Rank 0] ",
         "RESULT: PASS",
-        "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"fused_kernel_matches_per_parameter_kernel\": true, \"step_matches_per_parameter_optimizer\": true, \"fsdp2_shards_match\": true, \"resumed_state_matches\": true, \"device_skip_is_exact\": true, \"scale_shapes_match\": true, \"fused_scale_steps_run_back_to_back\": true}, \"metrics\": {\"host_ms_per_step_400_params_fused\": 4.151414399998998, \"host_ms_per_step_400_params_per_parameter\": 10.526317599999402, \"gpu_ms_per_step_qwen3_8b_fsdp8_fused\": 3.5597119331359863, \"gpu_ms_per_step_qwen3_8b_fsdp8_per_parameter\": 4.681888103485107, \"gpu_time_ratio_qwen3_8b_fsdp8\": 0.7603154655674503, \"gpu_ms_per_step_qwen3_8b_fsdp64_fused\": 0.5323200225830078, \"gpu_ms_per_step_qwen3_8b_fsdp64_per_parameter\": 1.5223679542541504, \"gpu_time_ratio_qwen3_8b_fsdp64\": 0.34966580917279355, \"gpu_ms_per_step_qwen3_8b_180_layers_fsdp32_fused\": 3.9473280906677246, \"gpu_ms_per_step_qwen3_8b_180_layers_fsdp32_per_parameter_host_bound\": 57.8732795715332}}"
+        "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"flex_sliding_wiring_matches_sdpa[[100, 7, 45]]\": true, \"flex_sliding_wiring_matches_sdpa[[150]]\": true, \"compiled_flex_kernel_matches_fp64_reference\": true, \"tuned_tiles_match_sdpa_at_gemma4_shapes\": true, \"bf16_model_error_is_within_the_sdpa_noise_floor\": true, \"global_layers_leave_matmul_past_the_budget\": true, \"global_logits_stay_fp32_at_gemma4_scale\": true, \"global_matmul_saves_the_budgeted_bytes\": true, \"global_layers_without_a_mask_attend_as_sdpa\": true, \"global_score_gemm_follows_autocast\": true, \"bidirectional_modules_keep_sdpa\": true, \"block_masks_live_and_die_with_their_mask\": true, \"building_block_masks_holds_no_copy_of_the_mask\": true, \"a_mask_with_a_non_contiguous_row_keeps_sdpa\": true, \"a_non_gemma_sliding_model_matches_sdpa[[100, 7, 45]]\": true, \"a_non_gemma_sliding_model_matches_sdpa[[150]]\": true, \"a_call_carrying_attention_sinks_keeps_sdpa\": true, \"the_resolver_picks_sliding_and_wide_head_models\": true, \"one_warmup_serves_every_later_call\": true, \"identical_rows_bitwise_batched\": true, \"a_warmed_gemma4_model_runs_without_compiling\": true, \"fp32_parameters_under_autocast_run_the_warmed_graphs\": true, \"full_determinism_after_the_warmup_is_refused\": true, \"rows_past_46k_tokens_match_sdpa\": true}, \"metrics\": {}}"
       ]
     },
-    "gpu_flex_sliding_batched_new": {
+    "gpu_adamw_v5_parity": {
       "rc": 0,
       "tail": [
-        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22",
-        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22: DeprecationWarning: Importing from torchao.dtypes.uintx.uintx_layout is deprecated. Please use 'from torchao.prototype.dtypes import UintxLayout, UintxTensor' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.",
-        "    from .uintx_layout import (",
+        "NCCL version 2.31.2+cuda13.3",
         "",
-        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23",
-        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details. ",
-        "    from .uintx.block_sparse_layout import BlockSparseLayout",
+        "[2026-12-05 10:20:40] modal:1165:1165 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):52 NCCL WARN NET/OFI GIN only supports RDMA transport protocol.",
         "",
-        "../../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings",
-        "  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.",
-        "    warnings.warn(",
+        "[2026-12-05 10:20:40] modal:1165:1165 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):45 NCCL WARN NET/OFI gin: OFI NET plugin has not been initialized. GIN requires the OFI NET plugin to be active.",
         "",
-        "tests/gpu/kernels/test_sdpa_flex_sliding.py::test_identical_rows_are_bitwise_equal_batched",
-        "  /usr/local/lib/python3.12/dist-packages/torch/nn/attention/flex_attention.py:1704: UserWarning: flex_attention called without torch.compile() - this will use an unfused implementation that materializes the full scores matrix instead of generating a fused kernel.",
-        "  ",
-        "  SOLUTION: Use torch.compile(flex_attention)(...)",
-        "  ",
-        "  If you want to debug your score_mod/mask_mod, you can set:",
-        "  torch.nn.attention.flex_attention._FLEX_ATTENTION_DISABLE_COMPILE_DEBUG = True",
-        "  ",
-        "  This will allow you to use print statements or breakpoints. Note: This doesn't work with the backwards pass and may produce incorrect results.",
-        "    _warn_once(",
-        "",
-        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
-        "5 passed, 17 deselected, 18 warnings in 64.71s (0:01:04)"
-      ]
-    },
-    "gpu_sdpa_flex_sliding_full": {
-      "rc": 1,
-      "tail": [
-        "",
-        "../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23",
-        "  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details. ",
-        "    from .uintx.block_sparse_layout import BlockSparseLayout",
-        "",
-        "../../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings",
-        "  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.",
-        "    warnings.warn(",
-        "",
-        "tests/gpu/kernels/test_sdpa_flex_sliding.py::test_global_layers_leave_matmul_past_the_budget",
-        "  /usr/local/lib/python3.12/dist-packages/torch/nn/attention/flex_attention.py:1704: UserWarning: flex_attention called without torch.compile() - this will use an unfused implementation that materializes the full scores matrix instead of generating a fused kernel.",
-        "  ",
-        "  SOLUTION: Use torch.compile(flex_attention)(...)",
-        "  ",
-        "  If you want to debug your score_mod/mask_mod, you can set:",
-        "  torch.nn.attention.flex_attention._FLEX_ATTENTION_DISABLE_COMPILE_DEBUG = True",
-        "  ",
-        "  This will allow you to use print statements or breakpoints. Note: This doesn't work with the backwards pass and may produce incorrect results.",
-        "    _warn_once(",
-        "",
-        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
-        "=========================== short test summary info ============================",
-        "ERROR tests/gpu/kernels/test_sdpa_flex_sliding.py::test_flex_sliding_wiring_matches_sdpa",
-        "ERROR tests/gpu/kernels/test_sdpa_flex_sliding.py::test_a_non_gemma_sliding_model_matches_sdpa",
-        "20 passed, 18 warnings, 2 errors in 65.33s (0:01:05)"
+        "[2026-12-05 10:20:40] modal:1165:1165 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):52 NCCL WARN NET/OFI GIN only supports RDMA transport protocol.",
+        "12/05/2026 10:20:40 - INFO - halo.runtime.process_group - World process group already has a >= timeout (0:30:00); not shortening to 0:30:00.",
+        "12/05/2026 10:20:40 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).",
+        "12/05/2026 10:20:40 - INFO - halo.runtime.process_group - Initialized distributed: backend=nccl timeout=0:30:00 world_size=1",
+        "[Rank 0]   PASS: sm90_v5_bitwise",
+        "[Rank 0] ",
+        "--- checks ---",
+        "[Rank 0]   sm90_v5_bitwise: PASS",
+        "[Rank 0] ",
+        "RESULT: PASS",
+        "__HALO_TEST_RESULT__ {\"status\": \"pass\", \"checks\": {\"sm90_v5_bitwise\": true}, \"metrics\": {}}"
       ]
     }
   },
-  "stage1_failed": []
+  "rc_gate": 0,
+  "gate_failures": []
 }

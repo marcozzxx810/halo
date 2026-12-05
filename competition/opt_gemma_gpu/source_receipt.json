@@ -1,95 +1,74 @@
 {
-  "schema": "opt_gemma_gpu_source_receipt_v5",
+  "schema": "opt_gemma_gpu_source_receipt_v6",
   "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
-  "previous_private_head": "160ff229d572eae677ecf5547b9bdb1557c8d667",
-  "measured_code_commit": "e7df53350a12ba004637204e458dad3fa6d939e2",
+  "previous_private_head": "84854952b83a23f5050a75dd90f015273fb3db40",
+  "measured_code_commit": "0d978a265acb3d25ecfdd8de9d5efce1201d5fa7",
+  "measured_code_parent": "e7df53350a12ba004637204e458dad3fa6d939e2",
   "measured_commit_preserved_verbatim": true,
-  "packaging_scope": "Commit 8 changes competition/ only; measured code is unchanged.",
-  "modal_app_id": "ap-10meCnAIRjZXiofQPaThZ3",
-  "modal_app_id_source": "Supplied task provenance; no new Modal query or GPU job during packaging.",
+  "merge_commit": "ee8d2f098e04da5022ef9ef05bf5398f9621bdcb",
+  "merge_parents": [
+    "84854952b83a23f5050a75dd90f015273fb3db40",
+    "0d978a265acb3d25ecfdd8de9d5efce1201d5fa7"
+  ],
+  "packaging_scope": "One competition-only commit follows the no-ff merge. All non-competition files match the measured V6 tree byte for byte.",
+  "modal_app_id": "ap-i6Hi5yhnQByUOKjox0DQKG",
+  "modal_app_id_source": "Supplied task provenance; packaging made no Modal query or GPU launch.",
   "partner_tracks": [
     "modal"
   ],
-  "inputs": {
-    "gpu_opt_v5/v5_delta.bundle": {
-      "sha256": "a0fa0f520ff543395d1737d309bf9096d4f68699f0c303ee50d2660a01a23403",
-      "bytes": 124960
-    },
-    "gpu_opt_v5/official_v5_results/report.txt": {
-      "sha256": "2563aad7776110b47b9a455a7917057f1ee715da6bc55cd2bb227ca4bdad57fe",
-      "bytes": 5863
-    },
-    "gpu_opt_v5/official_v5_results/result.json": {
-      "sha256": "c4730ad8f4f016500621b607fa979922622685bfaf2539e16b0244dd664e82b0",
-      "bytes": 46374
-    },
-    "gpu_opt_v5/official_v5_results/official_v5_summary.json": {
-      "sha256": "2b798d047c9cac5b15152dd7c56849ccf9131ba7098c7a7230cf9f5c285c2ac4",
-      "bytes": 72463
-    },
-    "gpu_opt_v5/official_v5_results/stage1_v5_receipts/stage1_summary.json": {
-      "sha256": "2614518d2dad3883dc918df51093091d1e049d61c3f74efdd43e9a9b521d7fc3",
-      "bytes": 11511
-    },
-    "modal_award_package_v1/partner_tracks_patch.yaml": {
-      "sha256": "f2adf18da3b2b686dddc6901d727b082b468eab5b6a110f83204666d0b55e475",
-      "bytes": 437
-    },
-    "private_branch_push_v4_l20y/validate_submission_v2.py": {
-      "sha256": "8f4178f9ed1d11f192b65382b63f914be6f8cb8513abfea9f28d3bf151a11174",
-      "bytes": 21197
-    },
-    "private_branch_push_v4_l20y/evidence/official_submission.yaml": {
-      "sha256": "6358d576aeedb607302692115165a0fcdeb23469b1e5cb8fecfe9020dac1b05b",
-      "bytes": 12198
-    }
-  },
   "verbatim_copies": {
     "official_h200_report.txt": {
-      "source": "gpu_opt_v5/official_v5_results/report.txt",
-      "sha256": "2563aad7776110b47b9a455a7917057f1ee715da6bc55cd2bb227ca4bdad57fe",
-      "bytes": 5863
+      "source_filename": "report.txt",
+      "sha256": "432f644cae55c0da05dd9cbf5bb2e83e29fd0db657351086d67f6bd6cc98d6d0",
+      "bytes": 5839
     },
     "official_h200_result.json": {
-      "source": "gpu_opt_v5/official_v5_results/result.json",
-      "sha256": "c4730ad8f4f016500621b607fa979922622685bfaf2539e16b0244dd664e82b0",
-      "bytes": 46374
+      "source_filename": "result.json",
+      "sha256": "67a61f816c1512b0459a6b8c560ff480a691c7b8d7cfe5e1b1accbe1181b9ad9",
+      "bytes": 46422
     },
     "official_h200_validation.json": {
-      "source": "gpu_opt_v5/official_v5_results/official_v5_summary.json",
-      "sha256": "2b798d047c9cac5b15152dd7c56849ccf9131ba7098c7a7230cf9f5c285c2ac4",
-      "bytes": 72463
-    },
-    "stage1_summary.json": {
-      "source": "gpu_opt_v5/official_v5_results/stage1_v5_receipts/stage1_summary.json",
-      "sha256": "2614518d2dad3883dc918df51093091d1e049d61c3f74efdd43e9a9b521d7fc3",
-      "bytes": 11511
+      "source_filename": "official_v6_summary.json",
+      "sha256": "52346665b5806d4dfab809dea92c524b22d8564054fd68287625325cefe26443",
+      "bytes": 70007
     }
   },
-  "receipt_copy_policy": "All four supplied receipts copied byte-for-byte; official_h200_validation.json is the complete official summary, and stage1_summary.json is preserved separately. Derived arithmetic lives only in this source receipt.",
-  "manifest_result_block_sha256": "4443373ad743d063f9bd14c3e6a4ca090d8752377fe57ba020bc4446a672db01",
+  "receipt_copy_policy": "The report, result and full official summary are copied byte for byte. stage1_summary.json is an explicitly labeled extraction of the full V6 summary validation fields, not a separately supplied run receipt.",
+  "stage1_extraction": {
+    "source_filename": "official_v6_summary.json",
+    "fields": [
+      "base_sha",
+      "head_sha",
+      "nvidia_smi",
+      "validations",
+      "rc_gate",
+      "gate_failures"
+    ],
+    "sha256": "0c5c6591e78307a09042f62c72562165522c3a2754fbb333e86918c1646c3002",
+    "bytes": 9580
+  },
+  "manifest_result_block_sha256": "7dfd8ec2b8cb55c3fbc8f08d9fa1c1fdc9f8d2879b7dea6f193c7420b3c031e3",
   "derived": {
-    "raw_five_point_geomean": 1.341483077284641,
-    "formula": "exp(mean(log(head_rate / base_rate))) over five unique points both sides fit",
+    "raw_five_point_geomean": 1.4579659986826208,
+    "formula": "exp(mean(log(head_rate / base_rate))) over five unique fitting points",
     "points_faster_than_base": 5,
     "throughput_regressions": 0,
     "all_seven_checks_pass_each_fitting_point": true,
     "optimizer_update_record_pass_each_fitting_point": true
   },
-  "stage1": {
-    "cpu_tests_passed": 201,
-    "cpu_subtests_passed": 1107,
-    "sm90_v5_bitwise_pass": true,
-    "stage1_failed": [],
-    "broader_flex_suite": {
-      "rc": 1,
-      "passed": 20,
-      "setup_errors": 2
-    }
+  "billing_snapshot": {
+    "source_filename": "modal_billing_summary_20261205_2055.txt",
+    "sha256": "478bbddc8a6464216a7025c0126ca7160d1db96720299455a5e6c8cac64ee3b1",
+    "bytes": 400,
+    "as_of": "2026-12-05 20:55 CST",
+    "metered_usd": 174.73,
+    "billed_usd": 0.0,
+    "scope": "Frozen account total; not attributed to V6 alone."
   },
   "historical_receipts_commits": {
     "v3": "883e81eb7e6bb609b8e36b608cef150cc148b116",
-    "v4": "160ff229d572eae677ecf5547b9bdb1557c8d667"
+    "v4": "160ff229d572eae677ecf5547b9bdb1557c8d667",
+    "v5": "84854952b83a23f5050a75dd90f015273fb3db40"
   },
   "formal_eligible": false
 }
