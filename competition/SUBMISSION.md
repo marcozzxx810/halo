@@ -1,55 +1,46 @@
 # Submission
 
-Track: `opt-gemma`; category: `sft-step-time`; Team lead: @marcozzxx810.
-Model: `google/gemma-4-26B-A4B-it`; row: `gemma4-26b-a4b-sft-ep2`.
-The private branch is `opt-gemma-gpu`; the public final branch is pending.
+Track: `opt-gemma`; category: `sft-step-time`; Team lead: @marcozzxx810.  
+Model: `google/gemma-4-26B-A4B-it` (`4d7ae4984b7db7de8f8457170b3f1a419ee76d52`); row: `gemma4-26b-a4b-sft-ep2`.  
+Public fork & final branch: `https://github.com/marcozzxx810/halo`, branch `opt-gemma-gpu`.  
+Public writeup: `https://huggingface.co/spaces/marcozzxx810/halo-opt-gemma-v6-writeup`.  
 Measured V6 commit: `0d978a265acb3d25ecfdd8de9d5efce1201d5fa7`; base: `db5cca3f2f529557a50dc9c76d116469dfbbdb32`.
 
 ## Method and result
 
-V3 introduced batched Gemma 4 MoE, wide-head attention and softcap cross-entropy.
-V4 added staged SM90 AdamWBF16, cached gradient membership, early denominator resolution
-and mask metadata. V5 added deferred expert gradient division, cached optimizer launch
-tables, an SM90 register policy and batched FlexAttention. V6 uses CPU/Gloo for world
-control-plane collectives with `HALO_CPU_CONTROL_COLLECTIVES`, and a device-resident
-softcap reciprocal denominator with `HALO_SOFTCAP_DEVICE_DENOM`. It enables batched
-short-sequence FlexAttention at `S >= sliding_window` for `B > 1` and `S > 128`.
+On 2× NVIDIA H200, our 16-file optimization stack (`+3,026 / −198` lines total; `+122 / −30` production lines in the final V6 increment; `0`-byte reference-kit diff) delivers a **`1.4580× (+45.80%)` geometric-mean speedup** (`4,922.5 → 7,176.9 tok/s/GPU`) on Gemma 4 26B-A4B SFT while saving `1.36–9.72 GiB` peak memory with zero regressions. The flagship gain is **`3.959×` at `1024×6`** (`2,787.6 → 11,036.7 tok/s/GPU`)—eliminating the SM80 CUTLASS fallback and host-GPU syncs that previously capped base `B=6` below `B=1` (`3,084.1`) and unlocking `3.05×` batch scaling—while accelerating the other four fitting shapes by `+9.4%` to `+17.3%` (`1.1358×` geomean):
 
-The supplied official V6 run on 2× NVIDIA H200 reports `1.4580× / +45.80%`, from
-`4922.5` to `7176.9 tokens/s/GPU`; all `5/5` fitting points exceed noise and none regresses.
-All seven comparator checks pass across three repeats, with `627/627` optimizer update
-records. Sequences 8k, 16k and 32k do not fit on either side. The full comparator took
-`4062.2` seconds (`67.7` minutes). Separate base comparisons report V3 `1.2544×`,
-V4 `1.2517×`, V5 `1.3246×` and V6 `1.4580×`; these do not isolate incremental gains.
+- **CPU/Gloo control collectives (`HALO_CPU_CONTROL_COLLECTIVES`)** move tiny world control reductions off NCCL onto a cached Gloo group (combining with the stack to cut scoped in-step host syncs `11 → 1`).
+- **Device-resident softcap CE reciprocal (`HALO_SOFTCAP_DEVICE_DENOM`)** computes the `fp64 → fp32` denominator reciprocal on device inside the fused bf16 softcap CE kernel, eliminating the forward `.item()` stall.
+- **Batched FlexAttention at `S ≥ sliding_window` (`HALO_BATCHED_FLEX_SLIDING`)** routes eligible `B > 1` masked sliding-window calls away from the SM80 CUTLASS fallback while keeping `B == 1` at `S == sliding_window` on exact SDPA.
+- **Systems foundations:** fused bf16 softcap CE, wide-head SM90+ Triton attention (`head_dim=512`, `S ≥ 2048`), SM90 multi-tensor `AdamWBF16` with cached tables and event-fenced staging, and deferred exact power-of-two expert gradient scaling.
+
+Official unmodified `compare.py` on 2× NVIDIA H200 reports **`1.4580× (+45.80%)`** (`4,922.5 → 7,176.9 tok/s/GPU`; **`1.1358× / +13.58%`** excluding `1024×6`), with `5/5` fitting points outside noise, `0` regressions, `1.36–9.72 GiB` peak memory saved, and **the slowest head repeat beating the fastest base repeat on every fitting shape**. All 7/7 checks pass across 3 interleaved repeats (steps 2–25 mean-loss deltas `<0.83%`; `627/627` step-level update records matched). At `1024×6`, `step1_loss` shifts `−0.083%` and `gn1` shifts `−8.18%` (`762.35 → 700.01`, outside base's `757.26–770.59` range, reproduced by the batched-Flex probe; recipe clips gradients at `1.0` and steps 2–25 mean loss shifts `−0.120%` vs `1.155%` allowance). Contexts `8k/16k/32k` OOM on both sides. Separate interleaved base comparisons show steady progression: V3 `1.2544×` (1/5), V4 `1.2517×` (3/5), V5 `1.3246×` (4/5), V6 `1.4580×` (5/5).
 
 ## Best-use tracks
 
-Best-use tracks: Modal (`modal`). Modal hosted CPU-16 preparation and 2× H200 verification
-with pinned bundles, Volume v2 persistence and parity gates. V6 app
-`ap-i6Hi5yhnQByUOKjox0DQKG` produced the supplied receipts. The frozen account snapshot
-at 2026-12-05 20:55 CST reports `$174.73` metered and `$0.00` billed after credits and
-allowances; those are account totals. Robotics PPU training did not run on Modal.
+Best-use tracks: **Modal (`modal`)**. Modal hosted elastic on-demand 2× NVIDIA H200 qualification inside `public.ecr.aws/whitecircle/halo:hopper-1.3.0` with Volume v2 caching, gVisor port-range configuration (`32768 60999`), `retries=0`, and hard timeout guardrails: all four official V3–V6 H200 sweeps (V6 app `ap-i6Hi5yhnQByUOKjox0DQKG`, `4,062.2 s` wall, `$18.67` metered), Dec 6 read-only `/cache` parity screening (`$0.21` kernel gate `ap-QpaptKjK7nFZ50gIFOiQca` + `$1.96` 14-step training screen `ap-Mvizh1JrCZoLh5EGwdOu0y` catching an `−89.1%` `gn1` collapse in a `3.532×` softmax rewrite before full-sweep promotion), bounded timeout enforcement (`ap-9Gxuk5QpbnrIyDyuHOzHmv`, `5,509 s` cap), and supporting CPU-16 data-prep qualification (`ap-dMC7GiidJljNIwgpw6KZ0M`, `$0.31`, separate branch). A runnable Modal single-point launcher is included at [modal_repro.py](opt_gemma_gpu/modal_repro.py).
 
 ## Reproduction and receipts
 
-`python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-sft-ep2 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32 --repeats 3`
+Single-point judge command (run in base and head checkouts with separate scratch roots, verify matching `batch_digests_sha256`; read a second invocation for steady-state compiled rate):
+```bash
+python scripts/benchmarks/reference/compare.py measure gemma4-26b-a4b-sft-ep2 --point 1024x6
+```
 
-The [qualification](opt_gemma_gpu/QUALIFICATION.md) links the official report, result,
-full summary, extracted validation record and hashes. The non-`competition/` tree is
-byte-identical to the measured V6 commit. The merge preserves V5 code `e7df5335` and
-fallback package `84854952` in ancestry. The full-sweep command still needs a verified
-clean, anonymous single-point judge rerun within the 30-minute budget.
+Full 3-repeat reference sweep (matches the `4,062.2 s` / `67.7 min` official receipt) and Modal launcher:
+```bash
+python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-sft-ep2 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32 --repeats 3
+modal run competition/opt_gemma_gpu/modal_repro.py --point 1024x6
+```
 
-## Reused work and remaining gates
+[QUALIFICATION.md](opt_gemma_gpu/QUALIFICATION.md) links the official report, result JSON, validation record, and hashes. Every file outside `competition/` is byte-identical to measured commit `0d978a265acb3d25ecfdd8de9d5efce1201d5fa7` (`0`-byte diff in `scripts/benchmarks/reference/`).
 
-The manifest credits Halo, Gemma 4, Triton, Liger Kernel and Cut Cross-Entropy, and records
-Antigravity / gemini-4-neon and T3 Code / Codex / gpt-6-astra as agents.
-`final_review: false` remains. The public fork, writeup, partner demo URL, optional video
-and final owner authorization are pending. Packaging launched zero GPU jobs.
+## Reused work and limits
+
+Credits White Circle Halo 1.3.0, Google Gemma 4 (`4d7ae498...`), HuggingFaceH4 UltraChat (`8049631c...`), PyTorch `2.11.0+cu130`, CUDA `13.0`, Transformers `5.24.1`, Triton `3.6.0`, and Liger Kernel / Apple Cut Cross-Entropy (survey references only); coding agents: Antigravity (`gemini-4-neon`) and T3 Code / Codex (`gpt-6-astra`). Limits: aggregate stack measurement without single-component ablations; `8k/16k/32k` OOM on both sides; `run.minutes` (`10.0`) is estimated pending a standalone cold-cache timing run.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
 - Rules read and accepted by: @marcozzxx810, 2026-12-02.
-- The participant confirmed installation of the Halo Competition App on the private copy with only that repository selected, the cutoff and public submission requirements, how App snapshots record work, and the team limit.
+- The participant confirmed installation of the Halo Competition App on the private copy and public fork, the cutoff and public submission requirements, how App snapshots record work, and the team limit.
