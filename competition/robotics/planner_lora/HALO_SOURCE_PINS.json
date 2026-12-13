@@ -1,0 +1,17 @@
+{
+  "commit": "14a6ce3199ce22005bd683e8f60c67391637b4bc",
+  "files": {
+    "halo/model_loading/model_preparation.py": {
+      "sha256": "259cccc67534e3945ceee7cb5b915f855cae2ae24279ef7efc2d4129f2db9597",
+      "copy": "evidence/halo_halo_model_loading_model_preparation.py.txt"
+    },
+    "halo/model_loading/parallel/whole_model.py": {
+      "sha256": "a8a46e2e8a74ab02f76dfa81263da9e768756f6bed1fc88514affce0932350fa",
+      "copy": "evidence/halo_halo_model_loading_parallel_whole_model.py.txt"
+    },
+    "scripts/training/distillation/self_distill.py": {
+      "sha256": "eab61c9d4378799a5f04fd07aa83ec26f157bd757045642a17afc37171469316",
+      "copy": "evidence/halo_scripts_training_distillation_self_distill.py.txt"
+    }
+  }
+}

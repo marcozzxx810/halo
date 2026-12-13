@@ -1,0 +1,110 @@
+{
+  "type": "object",
+  "properties": {
+    "thought": {
+      "type": "string"
+    },
+    "tool": {
+      "type": "string",
+      "enum": [
+        "localize_scene",
+        "pick_block",
+        "place_block",
+        "park_arm",
+        "recover_arm",
+        "dwell_hold",
+        "verify_scene_state"
+      ]
+    },
+    "arm": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "left",
+        "back",
+        null
+      ]
+    },
+    "layer": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "enum": [
+        1,
+        2,
+        null
+      ]
+    },
+    "x_m": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "y_m": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "z_m": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "yaw_deg": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "dest_x_m": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "dest_y_m": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "dest_layer": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "enum": [
+        1,
+        2,
+        null
+      ]
+    },
+    "place_yaw_deg": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "thought",
+    "tool",
+    "arm",
+    "layer",
+    "x_m",
+    "y_m",
+    "z_m",
+    "yaw_deg",
+    "dest_x_m",
+    "dest_y_m",
+    "dest_layer",
+    "place_yaw_deg"
+  ],
+  "additionalProperties": false
+}

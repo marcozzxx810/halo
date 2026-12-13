@@ -1,0 +1,106 @@
+{
+  "schema_version": "planner_lora_submission_evidence_v2",
+  "updated_utc": "2026-12-13T08:40:00Z",
+  "submission_provenance": {
+    "official_submitted_checkpoint": "e3e475a71d463e228017c76f41b27baacdc702ff60afb98bcbe02a7ea96e9bae",
+    "development_real_robot_checkpoint": "a357ccf4b2c6d4b2adb5a07ff556376794928fe5b130f76a9a602415bd706374",
+    "archival_pre_stage3_flags": {
+      "diagnostic_only": true,
+      "formal_eligible": false,
+      "official_image_qualified": false,
+      "final_review": false
+    }
+  },
+  "base_model": {
+    "hub_id": "google/gemma-4-E4B-it",
+    "hf_revision": "4ecc2ba6",
+    "model_safetensors_sha256": "cfbd3d2f1cd71bd471c37fe2bf8546d5028d41e5736f64e1ca6c6b8893125503"
+  },
+  "halo_container": {
+    "image": "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5",
+    "tag": "hopper-1.3.0",
+    "commit": "14a6ce31",
+    "halo_core_edits": 0
+  },
+  "benchmark_citation": {
+    "name": "TOWER: Benchmarking Bimanual Manipulation across Simulation and Reality",
+    "authors": "Mak et al. (2026)",
+    "url": "https://tower-benchmark.com/",
+    "github": "https://github.com/tower-benchmark/TOWER",
+    "dataset": "https://huggingface.co/datasets/tower-benchmark/TOWER-SimData",
+    "release": "2026.11.1",
+    "commit": "dffb07b1224995651a9d439366ba3e04f76dc7f4"
+  },
+  "official_halo130_8xh200_reproduction": {
+    "artifact": "step3_optionA_20261211 / checkpoint-210",
+    "adapter_safetensors_sha256": "e3e475a71d463e228017c76f41b27baacdc702ff60afb98bcbe02a7ea96e9bae",
+    "adapter_config_sha256": "838452ea66952db81bf5e454ddae9a0668745dc2822114049dd9571c8226e3f6",
+    "lora_tensors": 516,
+    "vision_and_audio_lora_tensors": 0,
+    "train_hardware": "8x NVIDIA H200 (Modal)",
+    "train_steps": 210,
+    "train_elapsed_s": 860.51,
+    "train_loss_start": 0.597165,
+    "train_loss_end": 0.000370,
+    "eval_loss_step210": 0.001315,
+    "cpu_reload_bit_equal": true,
+    "official_image_offline_smoke_turns": {
+      "base": "5/8 (0/1 ep)",
+      "reproduced": "8/8 (1/1 ep)"
+    },
+    "offline_8turn_3seed_36ep": {
+      "episodes": 36,
+      "turns": 288,
+      "base_episode_pass_pct": 0.0,
+      "reproduced_episode_pass_pct": 100.0,
+      "delta_pp": 100.0,
+      "coord_mae_m": 0.0,
+      "yaw_mae_deg": 0.0
+    },
+    "general80_retention": {
+      "base_correct": 68,
+      "reproduced_correct": 68,
+      "total": 80,
+      "delta_pp": 0.0,
+      "discordant_items": 0,
+      "mcnemar_exact_p": 1.0
+    },
+    "blind_sim_holdouts_scenes_6_15": {
+      "reproduced_tsr": "8/10 (80.0%)",
+      "reproduced_valid": 10,
+      "reproduced_gsr_pct": 85.0,
+      "reproduced_psr_pct": 85.0,
+      "reproduced_lhpr_pct": 85.0,
+      "reproduced_odr_pct": 0.0,
+      "base_tsr_assigned": "1/10 (10.0%)",
+      "base_tsr_valid": "1/9 (11.1%)",
+      "base_infra_drop_seeds": [12],
+      "paired_common_valid_mcnemar": {"n": 9, "ft_only": 6, "base_only": 0, "p": 0.03125},
+      "paired_assigned_mcnemar": {"n": 10, "ft_only": 7, "base_only": 0, "p": 0.015625}
+    }
+  },
+  "real_robot_and_sim_comparison_093a": {
+    "artifact": "093A / RUA_v2_1_FT_LLMOnly_s42 / checkpoint-210 (internal PPU cluster)",
+    "adapter_safetensors_sha256": "a357ccf4b2c6d4b2adb5a07ff556376794928fe5b130f76a9a602415bd706374",
+    "train_ppu_hours": 5.45,
+    "real_10_paired_layouts": {
+      "planner_lora_093a": {"tsr": "8/10", "gsr_pct": 95.0, "psr_pct": 90.0, "lhpr_pct": 92.5, "odr_pct": 0.0},
+      "openwam_45k": {"tsr": "6/10", "gsr_pct": 95.0, "psr_pct": 80.0, "lhpr_pct": 87.5, "odr_pct": 0.0},
+      "pi05_joint_delta_45k": {"tsr": "5/10", "gsr_pct": 80.0, "psr_pct": 75.0, "lhpr_pct": 77.5, "odr_pct": 0.0},
+      "prompted_gemma4": {"tsr": "2/10", "gsr_pct": 65.0, "psr_pct": 35.0, "lhpr_pct": 50.0, "odr_pct": 0.0},
+      "base_gemma4": {"tsr": "1/10", "gsr_pct": 100.0, "psr_pct": 55.0, "lhpr_pct": 77.5, "odr_pct": 0.0}
+    },
+    "released_sim_34_assigned": {
+      "planner_lora_093a": "32/34 asgn (32/33 valid = 97.0%)",
+      "openwam_45k": "32/34 asgn (32/34 valid = 94.1%)",
+      "pi05_joint_delta_45k": "21/34 asgn (21/33 valid = 63.6%)",
+      "prompted_gemma4": "5/34 asgn (5/31 valid = 16.1%)",
+      "base_gemma4": "2/34 asgn (2/31 valid = 6.5%)"
+    },
+    "three_seed_general80": {
+      "frozen_vision_llm_only": [68, 68, 68],
+      "vision_plus_llm_lora": [67, 65, 66],
+      "text_only_a2_sim_only": 69
+    }
+  }
+}
