@@ -72,7 +72,7 @@ optimization:
   dataset: "HuggingFaceH4/ultrachat_200k"
   subset: "train_sft"
   dataset_reason: "Uses the pinned reference dataset for row gemma4-26b-a4b-sft-ep2 defined in scripts/benchmarks/reference/rows.yaml (canonical UltraChat SFT sequences 1k..32k, verified by comparator data_sha256 and batch_digests)."
-  post: ""
+  post: "https://x.com/marcowingwing/status/2132035934975864896"
 finetune:
   checkpoint: ""
   recipe: ""
