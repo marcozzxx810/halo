@@ -38,7 +38,7 @@ modal run competition/opt_gemma_gpu/modal_repro.py --point 1024x6
 
 ## Reused work and limits
 
-Credits White Circle Halo 1.3.0, Google Gemma 4 (`4d7ae498...`), HuggingFaceH4 UltraChat (`8049631c...`), PyTorch `2.11.0+cu130`, CUDA `13.0`, Transformers `5.24.1`, Triton `3.6.0`, and Liger Kernel / Apple Cut Cross-Entropy (survey references only); coding agents: Antigravity (`gemini-4-neon`) and T3 Code / Codex (`gpt-6-astra`). Limits: aggregate stack measurement without single-component ablations; `8k/16k/32k` OOM on both sides; `run.minutes` (`10.0`) is estimated pending a standalone cold-cache timing run.
+Credits White Circle Halo 1.3.0, Google Gemma 4 (`4d7ae498...`), HuggingFaceH4 UltraChat (`8049631c...`), PyTorch `2.11.0+cu130`, CUDA `13.0`, Transformers `5.24.1`, Triton `3.6.0`, and Liger Kernel / Apple Cut Cross-Entropy (survey references only); coding agents: Antigravity (`gemini-4-neon`) and T3 Code / Codex (`gpt-6-astra`), with 17 secret-scanned milestone trajectory records in [trajectories.tar.gz](opt_gemma_gpu/trajectories.tar.gz) (multi-project harness raw session logs cannot be exported verbatim without mixing unrelated workspace state). Hosting: HuggingFace Spaces (`marcozzxx810/halo-opt-gemma-v6-writeup`). Limits: aggregate stack measurement without single-component ablations; `8k/16k/32k` OOM on both sides; `run.minutes` (`10.0`) is estimated pending a standalone cold-cache timing run.
 
 ## Acknowledgment
 
